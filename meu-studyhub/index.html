@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu StudyHub</title>
+<meta name="claude:search" content="StudyHub pessoal de concursos: a pessoa envia o PDF do edital ou prints, vê os cargos, escolhe um concurso na lista e estuda em pílulas diárias com um tutor de IA que explica com analogias simples, gera questões no estilo da banca, simulados cronometrados, caderno de erros e desempenho por matéria.  Visual de instrumento de precisão em alumínio com régua de tempo até a prova e ponteiro laranja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap">
+<style>
+/* VOICE: técnico, calmo, direto, como um professor paciente.
+   IDEA: um instrumento de medição: a régua de tempo até cada prova, com ponteiro.
+   PICTURE: na lista, cada concurso é um mostrador; dentro, a régua e a pílula do dia.
+   COLOUR and TYPE: alumínio, preto, ponteiro laranja; Geist.
+   LAYOUT: lista de concursos; ao abrir, régua, abas e o painel ativo. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--pn:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5a5d63,#9b9ea4);--ln:light-dark(#cdd0d4,#2f3237);--acc:#ff4f00;--ok:light-dark(#17703f,#4cc27f);--bad:light-dark(#b8281a,#ff6b5b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}h3{font-size:19px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button.hot{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
+.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,2.6vw,28px)}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:2px 9px;border-radius:99px;border:1px solid var(--ln);background:var(--bg)}
+.t0{background:var(--acc);color:#fff;border-color:var(--acc)}.t1{background:light-dark(#dfe6f2,#26324a)}.t2{background:light-dark(#e8e2d6,#3a3326)}.t3{background:light-dark(#dcefe3,#1f3a2a)}.t4{background:light-dark(#efe0ec,#3b2537)}.tx{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{height:6px;background:var(--ln);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:22px}.hero h1{font-size:clamp(32px,5vw,52px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px}
+.cc{display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .15s}.cc:hover{transform:translateY(-2px)}
+.cc .big{font-size:44px;font-weight:700;line-height:1;color:var(--acc)}.cc .nx{font-size:15px}
+.add{border-style:dashed;justify-content:center;align-items:flex-start;min-height:220px}
+</style>
+<main id="home" class="band" hidden><div class="wrap">
+  <div class="hero"><div><p class="mut" style="margin:0 0 6px">Seu painel de concursos, com tutor de IA</p><h1>Meu StudyHub</h1></div><p class="mut" style="margin:0;max-width:40ch">Escolha um concurso para estudar. Cada um tem plano em pílulas até a prova, questões, simulado e caderno de erros.</p></div>
+  <div class="grid" id="cards"></div>
+
+  <style>
+  .mon{margin-top:clamp(32px,5vw,56px)}.mon-hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end;margin-bottom:12px}
+  .rad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:start;padding:16px 0;border-top:1px solid var(--ln)}
+  .rad .dd{text-align:center;min-width:64px}.rad .dd b{display:block;font-size:30px;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums}.rad .dd span{font-size:12px;color:var(--mut)}
+  .rad h3{font-size:18px;margin:4px 0}.rad p{margin:2px 0;font-size:15px}.rad .acts{display:flex;flex-direction:column;gap:6px}
+  .rad.past{opacity:.55}.sub{font-size:13px;font-weight:700;color:var(--mut);margin:26px 0 4px}
+  .tsk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 0;border-top:1px dashed var(--ln)}
+  @media(max-width:600px){.rad{grid-template-columns:auto minmax(0,1fr)}.rad .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+  </style>
+  <section class="mon" aria-labelledby="monT">
+    <div class="mon-hd"><div><h2 id="monT" style="margin:0">Monitoramento de concursos</h2><p class="mut" style="margin:4px 0 0">Só cargos ligados às suas formações (TI, Defesa Cibernética, Dados) ou que aceitam graduação em qualquer área. Provas em Juiz de Fora ou até ~200 km.</p></div>
+      <button class="hot" id="scanNow" data-fire="trig_013bscz2yEwxy2ngRnc5Yug1">Buscar agora</button></div>
+    <div class="row" id="areaF" role="group" aria-label="Filtrar por área"></div>
+    <p class="mut" id="monSt" style="font-size:15px">Carregando concursos da sua agenda…</p>
+    <div id="radar"></div>
+    <p class="sub">PREVISTOS, AINDA SEM EDITAL (verificado em 09/12/2026)</p><div id="prev"></div>
+    <details style="margin-top:18px"><summary class="mut" style="cursor:pointer">Abertos na sua área, mas fora da região (lotação e prova em Brasília)</summary><div id="fora"></div></details>
+    <p class="sub">BUSCAS AUTOMÁTICAS</p><div id="tasks"><p class="mut" style="font-size:15px">Carregando…</p></div>
+  </section>
+</div></main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9}.modal[hidden]{display:none}
+.modal .card{width:min(720px,100%);max-height:92vh;overflow:auto}.fld{display:grid;gap:4px;margin-bottom:12px}.fld label{font-weight:500;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.two{grid-template-columns:1fr}}
+.drop{position:relative;border:2px dashed var(--ln);border-radius:14px;padding:22px;background:var(--bg)}.drop.on{border-color:var(--acc)}.drop label{display:grid;gap:4px;cursor:pointer}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.chip{min-height:34px;font-size:14px;padding:0 12px;border-radius:99px}.chip.on{background:var(--ink);color:var(--bg)}
+</style>
+<div class="modal" id="addM" hidden><div class="card" role="dialog" aria-labelledby="addT">
+  <h2 id="addT">Adicionar concurso</h2>
+  <form id="addF">
+    <div class="drop" id="drop"><label for="fFile"><b>1. Envie o edital em PDF ou prints da página do concurso</b><span class="mut">Toque para escolher ou arraste aqui. Pode mandar várias imagens.</span></label><input id="fFile" type="file" accept="application/pdf,image/*" multiple></div>
+    <p id="fileSt" class="mut" style="margin:8px 0 14px;font-size:15px" aria-live="polite"></p>
+
+    <details style="margin-bottom:14px"><summary class="mut" style="cursor:pointer">ou cole o texto do edital</summary><textarea id="fT" rows="7" style="margin-top:8px" placeholder="Cole o conteúdo programático do cargo e, se tiver, o quadro de questões e pesos."></textarea><button type="button" class="ai" id="fTGo" style="margin-top:8px">Ler texto colado</button></details>
+    <p style="margin:0 0 8px"><b>2. Confira os dados e escolha o cargo</b></p>
+    <div class="two"><div class="fld"><label for="fN">Concurso ou órgão</label><input id="fN" required placeholder="Preenchido ao ler o edital"></div><div class="fld"><label for="fC">Cargo</label><input id="fC" list="cargoL" required placeholder="Escolha ou digite"><datalist id="cargoL"></datalist></div></div>
+    <div id="cargoChips" class="row" style="margin:-4px 0 12px"></div>
+    <div class="two"><div class="fld"><label for="fB">Banca</label><input id="fB"></div><div class="fld"><label for="fP">Data da prova</label><input id="fP" type="date" required></div></div>
+    <div class="two"><div class="fld"><label for="fI">Fim das inscrições</label><input id="fI" type="date"></div><div class="fld"><label for="fS">Começar a estudar em</label><input id="fS" type="date"></div></div>
+    <div id="addOut" aria-live="polite"></div>
+    <div class="row" style="margin-top:12px"><button class="pri ai" id="addGo" type="submit">3. Montar plano com IA</button><button type="button" id="addX">Cancelar</button></div>
+  </form>
+</div></div>
+
+<style>.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:0 0 12px}.facts div{background:var(--bg);border-radius:10px;padding:8px 12px}.facts span{display:block;font-size:13px;color:var(--mut)}.facts b{font-size:16px}
+.cg{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;padding:8px 0;border-top:1px dashed var(--ln);font-size:15px}.cg b{white-space:nowrap}.cg .mut{grid-column:1/-1;font-size:13px}
+.rad[data-info]{cursor:pointer}.rad[data-info]:hover h3{text-decoration:underline}</style>
+<div class="modal" id="infM" hidden><div class="card" role="dialog" aria-labelledby="infT">
+  <div class="row"><span class="tag" id="infA"></span><span class="mut" id="infK"></span></div>
+  <h2 id="infT" style="margin:8px 0 4px"></h2><p id="infC" style="margin:0 0 12px;font-weight:500"></p>
+  <p class="mut" id="infUp" style="font-size:14px;margin:0 0 10px" aria-live="polite"></p>
+  <div class="facts" id="infF"></div><div id="infCg"></div>
+  <div class="out" id="infO" style="margin-top:6px"></div><div class="out" id="infD" style="font-size:15px;margin-top:0"></div>
+  <div class="row" style="margin:14px 0"><a class="btn" id="infL" target="_blank" rel="noopener" hidden>Abrir edital oficial</a></div>
+  <div class="row" style="margin-top:16px"><button class="pri" id="infMon">Monitorar</button><button class="hot" id="infStudy">Estudar</button><button id="infX">Fechar</button></div>
+  <p class="mut" id="infMs" style="font-size:14px;margin:10px 0 0" aria-live="polite"></p>
+</div></div>
+<style>
+.ch{padding-bottom:6px}.hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end}.hd h1{font-size:clamp(28px,4.4vw,46px)}
+.cd{text-align:right}.cd b{display:block;font-size:clamp(42px,7vw,72px);line-height:1;color:var(--acc)}
+.fig{position:relative;height:150px;margin-top:18px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;margin-top:8px}
+@media(max-width:600px){.cd{text-align:left}.cd b{display:inline;margin-right:8px}.fig{height:118px;margin-top:8px}.tabs button{min-height:38px;padding:0 12px;font-size:14px}}.tabs button{flex:none;min-height:40px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(min-width:900px){.tabs{position:sticky;top:0;z-index:5;background:var(--bg)}}
+</style>
+<section id="conc" hidden>
+<header class="band ch"><div class="wrap">
+  <a class="btn" href="#" id="back" style="min-height:36px;margin-bottom:14px">← Meus concursos</a>
+  <div class="hd"><div><p class="mut" style="margin:0 0 6px" id="cSub"></p><h1 id="cTit"></h1></div><div class="cd"><b id="dias">–</b><span class="mut" id="dLbl">dias para a prova</span></div></div>
+  <div class="fig"><svg id="scale" role="img" aria-label="Régua do tempo até a prova"></svg></div>
+  <div class="row" style="font-size:15px"><span id="status"></span><button class="hot ai" id="b5">Tenho 5 minutos</button></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+
+<style>
+.out{white-space:pre-wrap;margin-top:18px;font-size:16.5px;max-width:70ch}.out:empty{display:none}
+.q{border-top:1px solid var(--ln);padding:16px 0}.q p{margin:0 0 10px;font-weight:500}
+.alt{display:flex;width:100%;text-align:left;justify-content:flex-start;margin:6px 0;padding:10px 14px;height:auto;line-height:1.4}
+.alt.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.alt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--pn))}.alt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--pn))}
+.exp{white-space:pre-wrap;font-size:15px;margin-top:8px;padding-left:12px;border-left:3px solid var(--acc)}
+.pane[hidden]{display:none}.pill h2{font-size:clamp(24px,3.4vw,38px);margin:10px 0 6px}
+</style>
+<div class="band" style="padding-top:12px"><div class="wrap">
+
+  <div class="pane" id="p-hoje"><div class="card pill">
+    <div class="row"><span class="tag" id="pTag"></span><span class="mut" id="pDate"></span></div>
+    <h2 id="pTitle">–</h2>
+    <p class="mut" style="margin:0 0 16px">Uns 20 minutos: 7 de explicação, 10 de questões, 3 de revisão.</p>
+    <div class="row"><button class="pri ai" id="bExp">Me explica como se eu tivesse 5 anos</button><button class="ai" id="bQuiz">3 questões</button><button id="bDone">Marcar como feita</button><button id="bNext">Próxima</button></div>
+    <div class="out" id="pOut" aria-live="polite"></div><div id="pQuiz"></div>
+  </div></div>
+
+  <style>details.blk{border-top:1px solid var(--ln)}details.blk summary{cursor:pointer;padding:14px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;list-style:none}details.blk summary b{font-size:17px}
+  .it{display:grid;grid-template-columns:28px 54px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--ln)}.it input{width:22px;height:22px;accent-color:var(--acc)}.it .d{font-size:14px;color:var(--mut);white-space:nowrap}
+  .it.done .tt{text-decoration:line-through;color:var(--mut)}.it.now{background:color-mix(in srgb,var(--acc) 10%,transparent)}.it button{min-height:36px;padding:0 10px;font-size:14px}
+  @media(max-width:600px){.it{grid-template-columns:28px 1fr auto}.it .d{display:none}}</style>
+  <div class="pane" id="p-plano" hidden><h2>Plano em pílulas</h2><p class="mut" id="planNote" style="margin-top:-4px">Atrasou? Sem problema: a pílula da aba Hoje é sempre a próxima que falta.</p><div id="plan"></div></div>
+
+  <div class="pane" id="p-mat" hidden>
+    <div class="card" style="margin-bottom:22px"><h3>Provas anteriores da banca</h3><p class="mut" style="margin:6px 0 12px">Eu busco as provas antigas da banca e monto o perfil do que ela cobra; todas as questões e simulados passam a seguir esse estilo. Se você já tiver provas, também pode enviar.</p>
+      <div class="drop" style="padding:16px"><label for="pvFile"><b>Ou envie provas que você tem</b><span class="mut">PDF ou imagens, pode mandar várias</span></label><input id="pvFile" type="file" accept="application/pdf,image/*" multiple></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="hot" id="pvAuto">Buscar provas anteriores pra mim</button><span class="mut" style="font-size:14px">Eu procuro na internet provas da banca para cargos parecidos, monto o perfil e te aviso. Leva uns 10 minutos.</span></div>
+      <p class="mut" id="pvSt" style="font-size:15px;margin:8px 0 0" aria-live="polite"></p><details id="pvBox" hidden style="margin-top:10px"><summary style="cursor:pointer"><b>Perfil da banca em uso</b></summary><div class="out" id="pvTxt" style="margin-top:8px"></div><button type="button" id="pvDel" style="margin-top:8px">Apagar perfil</button></details></div>
+    <h2>Matérias do edital</h2><div id="mats"></div></div>
+
+  <style>.sim-top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;position:sticky;top:48px;background:var(--bg);padding:8px 0;z-index:4}.clock{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}</style>
+  <div class="pane" id="p-sim" hidden><h2>Simulado</h2>
+    <p class="mut" style="margin-top:-4px">Questões distribuídas pelo peso de cada matéria. Responda tudo e entregue no fim, como na prova.</p>
+    <div class="row" id="simCfg"><button class="ai" data-n="10">10 questões</button><button class="ai" data-n="20">20 questões</button><button class="ai" data-n="30">30 questões</button></div>
+    <div id="simBox"></div></div>
+
+  <style>.err{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;margin:10px 0}.err p{margin:0 0 6px}</style>
+  <div class="pane" id="p-err" hidden><h2>Caderno de erros</h2><p class="mut" style="margin-top:-4px">Toda questão errada cai aqui. Releia antes de dormir; é a revisão que mais rende.</p><div id="errs"></div></div>
+
+  <style>.perf{display:grid;grid-template-columns:minmax(0,14em) 1fr auto;gap:10px 14px;align-items:center}.perf .bar{height:12px}.perf b{font-variant-numeric:tabular-nums;white-space:nowrap}@media(max-width:600px){.perf{grid-template-columns:1fr auto}.perf .bar{grid-column:1/-1}}</style>
+  <div class="pane" id="p-perf" hidden><h2>Desempenho</h2><div id="perf"></div></div>
+
+  <style>.msgs{max-height:440px;overflow:auto;display:grid;gap:10px;margin-bottom:12px}.m{white-space:pre-wrap;padding:10px 14px;border-radius:12px;max-width:85%}.m.u{justify-self:end;background:var(--ink);color:var(--bg)}.m.a{background:var(--bg)}</style>
+  <div class="pane" id="p-tutor" hidden><h2>Pergunte qualquer coisa</h2><div class="card">
+    <div class="msgs" id="msgs"></div>
+    <form id="cf"><textarea id="ci" rows="3" placeholder="Sua dúvida, do jeito que vier…"></textarea><div class="row" style="margin-top:8px"><button class="pri ai" type="submit">Perguntar</button><button type="button" id="cClear">Limpar conversa</button></div></form>
+  </div></div>
+
+  <p class="mut" id="aiNote" hidden style="margin-top:16px">O tutor de IA não está disponível nesta visualização. Abra a página no claude.ai, logado, para usar explicações, questões e simulados.</p>
+  <div id="dates" style="margin-top:28px"></div>
+  <p class="mut" style="font-size:14px;margin-top:18px">As questões são geradas por IA no estilo da banca; confira sempre a lei seca e o edital. Faça também provas anteriores da banca.</p>
+</div></div>
+</section>
+
+<script>
+{
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x},diff=(a,b)=>Math.round((a-b)/864e5);
+const today=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
+const fmt=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*(.*)$/gm,'<b>$1</b>');
+const $=id=>document.getElementById(id);
+
+/* ---------- concurso pré-carregado: IF Sudeste MG ---------- */
+const IFB=[
+{n:'Redes',E:['Modelo OSI x TCP/IP: as camadas e o que cada uma faz','Topologias, tipos de rede (LAN, MAN, WAN) e tecnologias WAN','Ethernet IEEE 802.3 e equipamentos: hub, switch, roteador','Wi-Fi IEEE 802.11: padrões, frequências e segurança WPA2/WPA3','VLANs e o padrão 802.1Q','IPv4 e cálculo de sub-redes (máscara, CIDR, hosts)','IPv6: formato, abreviação e tipos de endereço','Roteamento (estático, RIP, OSPF, BGP) e QoS'],P:['Interpretação e compreensão de texto','Fonologia, ortografia e acentuação'],L:['Estado, Governo e Administração Pública','Princípios constitucionais (LIMPE) e administração direta e indireta']},
+{n:'Serviços e diretório',E:['DNS: como funciona, registros A, AAAA, MX, CNAME, PTR','HTTP e HTTPS: métodos, códigos de status e TLS','FTP, SMTP, POP3, IMAP e as portas que caem em prova','SSH, RDP, SMB e NFS: acesso remoto e compartilhamento','Servidores web (Apache, Nginx, Tomcat, GlassFish, IIS) e VoIP/SIP','LDAP e Active Directory: domínio, OU, GPO','FreeRADIUS, Samba e VPNs (IPsec, SSL/TLS)','SNMP (MIB, agentes, traps) e gestão de ativos com OCS e GLPI'],P:['Morfologia: classes e formação de palavras','Semântica: sentido das palavras no texto'],L:['Poderes administrativos: hierárquico, disciplinar, regulamentar, de polícia','Atos administrativos e responsabilidade civil do Estado']},
+{n:'Segurança e monitoramento',E:['Criptografia simétrica x assimétrica','Hash, assinatura digital e certificado ICP-Brasil','Firewall, NAT, proxy e WAF','IDS x IPS','Ataques: malware, spoofing, flood, DoS/DDoS, phishing, sniffing','Zabbix e o papel de SOC e NOC','SIEM e análise de logs: Wazuh, Graylog, ELK, NXLog, Logstash','Alta disponibilidade: MTBF, MTTR, MTTF e cálculo de disponibilidade'],P:['Termos da oração','Período composto: coordenação e subordinação'],L:['Controle da Administração, TCU e Código de Ética (Decreto 1.171/94)','Improbidade administrativa (Lei 8.429/92)']},
+{n:'SO, virtualização e nuvem',E:['Processos, threads e escalonamento','Gerência de memória: paginação e memória virtual','E/S e sistemas de arquivos (NTFS, ext4, permissões)','Linux: comandos essenciais e scripts Bash','Windows Server e PowerShell','Virtualização: hypervisor tipo 1 x tipo 2 (VirtualBox, Hyper-V, VMware)','Clusters, sistemas distribuídos e computação em grade','Nuvem: IaaS, PaaS, SaaS em AWS, Azure e Oracle Cloud'],P:['Concordância verbal','Concordância nominal'],L:['Constituição Federal, títulos I a IV: o essencial','Processo administrativo federal (Lei 9.784/99)']},
+{n:'Data center e continuidade',E:['Data center: Tiers, UPS/no-break, geradores, climatização','Discos SATA, SAS, NVMe e níveis de RAID','DAS, NAS, SAN, iSCSI e Fibre Channel','Proxmox VE, vSphere, Hyper-V, XenServer e HCI','Balanceamento de carga L4 x L7','Clusters, failover e replicação','Backup: completo, incremental, diferencial e retenção','DRP, RPO e RTO'],P:['Regência verbal e nominal','Crase'],L:['Nova Lei de Licitações (14.133/21): princípios e modalidades','Lei de Responsabilidade Fiscal (LC 101/00)']},
+{n:'Governança e normas',E:['ITIL 4: cadeia de valor do serviço, SLA e OLA','ITIL: gestão de incidentes, problemas e mudanças','COBIT e ISO/IEC 38500','PMBOK, Scrum e Kanban','PETI, PDTIC, BSC, BPMN e ciclo PDCA','ISO 27001, 27002 e 22301: SGSI, BIA e continuidade','PPSI 2.0 e NIST Cybersecurity Framework','Contratações de TI (IN SGD/ME 94/2022) e Lei do Governo Digital'],P:['Pontuação','Reescrita de frases'],L:['Lei de Acesso à Informação (12.527/11) e Decreto 7.724/12','LGPD, Lei 14.540/23 e Estatuto da Igualdade Racial']}];
+const IFF=['Revisão relâmpago: portas e protocolos','Revisão: sub-redes IPv4 e IPv6','Mini-simulado de Específicos','Revisão: segurança e criptografia','Revisão: regras de Português que mais caem','Revisão: Legislação, lei seca','Simulado 1','Caderno de erros, rodada 1','Revisão: RAID, disponibilidade e backup','Revisão: ITIL, COBIT e ISO 27001','Simulado 2','Caderno de erros, rodada final','Véspera: leve, siglas e descanso'];
+function ifPlan(){const s=pd('2026-12-14'),M={E:'esp',P:'pt',L:'leg'},out=[];
+  IFB.forEach((b,bi)=>{const c={E:0,P:0,L:0},all=b.E.concat(b.P,b.L);for(let d=0;d<14;d++){const t='EPELEER'[d%7];
+    if(t==='R')out.push({id:'b'+(bi+1)+'d'+(d+1),m:'rev',title:'Revisão do bloco: '+b.n,topic:'revisão mista destes assuntos: '+all.join('; '),date:iso(add(s,bi*14+d)),g:'Bloco '+(bi+1)+': '+b.n});
+    else{const title=b[t][c[t]++];out.push({id:'b'+(bi+1)+'d'+(d+1),m:M[t],title,topic:title,date:iso(add(s,bi*14+d)),g:'Bloco '+(bi+1)+': '+b.n})}}});
+  IFF.forEach((t,i)=>out.push({id:'f'+(i+1),m:/^Simulado/.test(t)?'sim':'fim',title:t,topic:t+' (todo o conteúdo do edital)',date:iso(add(s,84+i)),g:'Reta final'}));return out}
+const IF={id:'ifse',builtin:1,nome:'IF Sudeste MG',cargo:'Analista de TI, Infraestrutura de Redes e Serviços',banca:'Instituto ACCESS',prova:'2027-03-21',provaHora:'14h',
+  datas:[['2026-12-21','inscrições'],['2027-02-04','fim inscrição'],['2027-03-21','prova']],
+  info:'Prova: 10 Português (peso 2), 20 Legislação (peso 1), 30 Específicos (peso 2). Precisa de 60 pontos e ao menos 1 acerto em cada área. Portões 13h, prova 14h às 18h, em Juiz de Fora.',
+  materias:[{id:'esp',nome:'Específicos',q:30,peso:2,topicos:IFB.flatMap(b=>b.E)},{id:'pt',nome:'Português',q:10,peso:2,topicos:IFB.flatMap(b=>b.P)},{id:'leg',nome:'Legislação',q:20,peso:1,topicos:IFB.flatMap(b=>b.L)}]};
+IF.plan=ifPlan();
+IF.perfilBase='Perfil montado a partir de provas da Instituto ACCESS para TI (Banestes 2024, Analista de TI Suporte e Infraestrutura; UFAC 2025, Analista de TI).\n- Formato: múltipla escolha com uma correta (no IF Sudeste MG são 5 alternativas). Dificuldade básica a intermediária.\n- Enunciados de TI curtos ou médios. Muito conceito direto ("qual é", "assinale o conceito") e cenários com empresas fictícias (tipo "AbcTech" precisando proteger servidores ou ligar filiais).\n- Também aparecem afirmativas I, II e III para julgar em conjunto, inclusive em TI (ex.: frases sobre VLAN em hosts virtualizados ou redundância de interfaces no Hyper-V para dizer se estão certas).\n- Assuntos de TI mais cobrados: segurança é o maior bloco (IDS x IPS x firewall, VPN com IPsec, proxy reverso, XSS e SQL injection, objetivo da assinatura digital); sistemas operacionais (paginação, memória virtual, sistemas de arquivos do Windows x Linux); virtualização e alta disponibilidade (como reduzir indisponibilidade em atualização); armazenamento DAS x NAS x SAN; modelo OSI (em que camada fica o HTTP, qual camada abre e encerra sessões); governança e requisitos; SQL com JOIN e ORDER BY; cabeamento.\n- Pouco cobrado nessas provas: número de porta isolado e comandos de Linux. Mas o edital do IF pede Bash, PowerShell, Zabbix, SIEM e ITIL, então questões disso podem vir no mesmo estilo conceitual.\n- Português: textos longos e variados (notícia, ensaio, letra de música), interpretação, sinônimo no contexto e regência/transitividade (ex.: lembrar x lembrar-se).\n- Pegadinhas típicas: alternativa com o termo certo e a função trocada (detecção x prevenção, DAS x NAS); siglas parecidas; afirmativas em que uma pequena palavra torna a frase errada; validar todas as afirmativas antes de marcar.';
+
+/* ---------- gerador de plano para concursos adicionados ---------- */
+function buildPlan(c){const start=c.inicio?pd(c.inicio):today,end=add(pd(c.prova),-1),N=diff(end,start)+1;if(N<1)return[];
+  const F=Math.min(N,Math.max(3,Math.round(N*.12))),core=N-F,R=Math.floor(core/7),S=core-R;
+  const ms=c.materias.filter(m=>m.topicos.length),W=ms.reduce((a,m)=>a+(m.q||1)*(m.peso||1),0)||1,q={};
+  ms.forEach(m=>{const w=(m.q||1)*(m.peso||1),n=Math.max(1,Math.round(S*w/W)),k=Math.min(n,m.topicos.length),gs=[];
+    for(let i=0;i<k;i++)gs.push(m.topicos.slice(Math.floor(i*m.topicos.length/k),Math.floor((i+1)*m.topicos.length/k)).join('; '));
+    for(let i=k;i<n;i++)gs.push('Questões extras de '+m.nome);q[m.id]={w,list:gs,cr:0}});
+  const seq=[];let left=Object.values(q).reduce((a,x)=>a+x.list.length,0);
+  while(left>0){let best=null;for(const id in q){const x=q[id];if(!x.list.length)continue;x.cr+=x.w;if(!best||x.cr>q[best].cr)best=id}
+    if(!best)break;q[best].cr-=Object.values(q).filter(x=>x.list.length).reduce((a,x)=>a+x.w,0);seq.push({m:best,t:q[best].list.shift()});left--}
+  const out=[];let si=0,recent=[];
+  for(let d=0;d<core;d++){const date=iso(add(start,d)),g='Semana '+(Math.floor(d/7)+1);
+    if(d%7===6||si>=seq.length){out.push({id:c.id+'-'+d,m:'rev',title:'Revisão da semana',topic:'revisão mista destes assuntos: '+(recent.join('; ')||c.materias.map(m=>m.nome).join('; ')),date,g});recent=[];continue}
+    const s=seq[si++],mn=c.materias.find(m=>m.id===s.m).nome;recent.push(s.t);out.push({id:c.id+'-'+d,m:s.m,title:s.t,topic:mn+': '+s.t,date,g})}
+  const fin=[...c.materias.map(m=>['fim','Revisão geral: '+m.nome]),['sim','Simulado'],['fim','Caderno de erros']];
+  for(let d=core;d<N;d++){const[m,t]=d===N-1?['fim','Véspera: leve, siglas e descanso']:fin[(d-core)%fin.length];out.push({id:c.id+'-'+d,m,title:t,topic:t+' (todo o conteúdo do edital)',date:iso(add(start,d)),g:'Reta final'})}
+  return out}
+
+/* ---------- estado ---------- */
+let S={custom:[],prog:{},errors:[],stats:{}};
+try{const x=JSON.parse(localStorage.getItem('shub-v1')||'null');if(x)S=Object.assign(S,x)}catch(e){}
+try{const old=JSON.parse(localStorage.getItem('ifse-st')||'null');if(old&&!S.prog.ifse){S.prog.ifse={done:old.done||{}};(old.errors||[]).forEach(e=>{e.cid='ifse';if(!S.errors.some(x=>x.k===e.k))S.errors.push(e)})}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem('shub-v1',JSON.stringify(S))}catch(e){}};
+let db=null,uid=null,sample=null,imgOK=false,C=null,cur=null,tab='hoje';
+const all=()=>[IF,...S.custom];
+const P=cid=>S.prog[cid]||(S.prog[cid]={done:{}});
+const ST=cid=>S.stats[cid]||(S.stats[cid]={});
+const PERF=cid=>(S.perfil||{})[cid]||(cid==='ifse'?IF.perfilBase:'');
+const col=n=>db.collection('data/users/'+uid+'/lists/'+n);
+const pend={};function savePD(cid){saveLocal();if(!db||!uid)return;clearTimeout(pend[cid]);pend[cid]=setTimeout(async()=>{try{await col('prog').doc(cid).set({done:P(cid).done,stats:ST(cid),perfil:PERF(cid),at:Date.now()})}catch(e){}},600)}
+async function saveConc(c){saveLocal();if(db&&uid)try{const{plan,...rest}=c;await col('concursos').doc(c.id).set(rest)}catch(e){}}
+
+/* ---------- lista ---------- */
+function mName(c,id){return id==='rev'?'Revisão':id==='fim'?'Reta final':id==='sim'?'Simulado':(c.materias.find(m=>m.id===id)||{}).nome||'Mista'}
+function mCls(c,id){const i=c.materias.findIndex(m=>m.id===id);return i<0?'tx':'t'+(i%5)}
+const nextOf=c=>c.plan.find(i=>!P(c.id).done[i.id])||c.plan[c.plan.length-1];
+function renderHome(){$('cards').innerHTML=all().map(c=>{const n=c.plan.length,d=c.plan.filter(i=>P(c.id).done[i.id]).length,nx=nextOf(c),left=diff(pd(c.prova),today);
+  return `<article class="card cc" data-c="${esc(c.id)}" tabindex="0"><span class="mut" style="font-size:14px">${esc(c.banca||'')}</span><h3>${esc(c.nome)}</h3><span>${esc(c.cargo)}</span>
+  <div class="row" style="align-items:baseline"><span class="big">${Math.max(0,left)}</span><span class="mut">dias para a prova (${fmt(pd(c.prova))})</span></div>
+  <div class="bar"><i style="width:${n?d/n*100:0}%"></i></div><span class="mut" style="font-size:14px">${d} de ${n} pílulas</span>
+  ${nx?`<span class="nx"><b>Próxima:</b> ${esc(nx.title)}</span>`:''}<div class="row"><button class="pri">Estudar</button>${c.builtin?'':`<button data-del="${esc(c.id)}">Remover</button>`}</div></article>`}).join('')+
+  (S.pend||[]).map(p=>`<article class="card cc" style="cursor:default"><span class="mut" style="font-size:14px">Buscando o edital…</span><h3>${esc(p.nome)}</h3><span>${esc(p.cargo||'cargo a definir pelo edital')}</span><span class="mut" style="font-size:14px">Pedido às ${esc(new Date(p.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}. Você recebe notificação quando ficar pronto; ele aparece aqui sozinho.</span><div class="row"><button data-unpend="${esc(p.id)}">Cancelar pedido</button></div></article>`).join('')+
+  `<button class="card cc add" id="addB"><span style="font-size:36px;line-height:1">+</span><h3>Adicionar concurso</h3><span class="mut" style="text-align:left">Envie o PDF do edital ou prints. Eu leio, mostro os cargos e monto o plano até a prova.</span></button>`}
+
+/* ---------- concurso ---------- */
+const TABS=[['hoje','Hoje'],['plano','Plano'],['mat','Matérias'],['sim','Simulado'],['err','Erros'],['perf','Desempenho'],['tutor','Tutor']];
+function openC(id){C=all().find(c=>c.id===id);if(!C)return route('');cur=nextOf(C);$('pOut').textContent='';$('pQuiz').innerHTML='';$('simBox').innerHTML='';hist.length=0;
+  $('msgs').innerHTML='<div class="m a">Manda sua dúvida sobre '+esc(C.nome)+', do jeito que vier.</div>';renderC()}
+function drawScale(){const s=$('scale');if(!C||!s.clientWidth)return;const W=s.clientWidth,y=s.clientHeight-80,L=12,R=W-12;
+  const A=pd(C.plan[0]?.date||iso(today))<today?pd(C.plan[0].date):today,B=pd(C.prova),span=Math.max(1,diff(B,A)),x=d=>L+(R-L)*Math.max(0,Math.min(1,diff(d,A)/span));
+  const pr=C.plan.length?C.plan.filter(i=>P(C.id).done[i.id]).length/C.plan.length:0;let h='';
+  for(let d=new Date(A);d<=B;d=add(d,7)){const X=x(d);h+=`<line x1="${X}" y1="${y-10}" x2="${X}" y2="${y+10}" stroke="var(--mut)"/>`+(W>=520?`<text x="${X}" y="${y+28}" font-size="12" fill="var(--mut)" text-anchor="${X<26?'start':X>R-26?'end':'middle'}">${fmt(d)}</text>`:'')}
+  h+=`<rect x="${L}" y="${y-3}" width="${R-L}" height="6" rx="3" fill="var(--ln)"/><rect x="${L}" y="${y-3}" width="${(R-L)*pr}" height="6" rx="3" fill="var(--ink)"/>`;
+  (C.datas||[]).forEach(([d,t])=>{const X=x(pd(d)),end=X>R-60;h+=`<circle cx="${X}" cy="${y}" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${X}" y="${y-22}" font-size="13" font-weight="500" fill="var(--ink)" text-anchor="${end?'end':'middle'}">${esc(t)}</text>`});
+  const T=x(today);h+=`<polygon points="${T-9},${y+60} ${T+9},${y+60} ${T},${y+38}" fill="var(--acc)"/><text x="${Math.min(Math.max(T,30),R-30)}" y="${y+76}" font-size="13" font-weight="700" fill="var(--acc)" text-anchor="middle">hoje</text>`;s.innerHTML=h}
+const ro=new ResizeObserver(drawScale);ro.observe($('scale'));
+
+function renderC(){if(!C)return;const pr=P(C.id),plan=C.plan;
+  $('cTit').textContent=C.nome;$('cSub').textContent=C.cargo+(C.banca?' · '+C.banca:'');
+  $('dias').textContent=Math.max(0,diff(pd(C.prova),today));$('dLbl').textContent='dias para a prova, '+fmt(pd(C.prova))+(C.provaHora?' às '+C.provaHora:'');
+  const nd=plan.filter(i=>pr.done[i.id]).length,exp=plan.filter(i=>pd(i.date)<today).length,gap=exp-nd;
+  $('status').textContent=plan.length?`${nd} de ${plan.length} pílulas · `+(pd(plan[0].date)>today?'o plano começa '+fmt(pd(plan[0].date))+', mas a primeira já está liberada':gap>0?`${gap} atrás do plano, faça a da aba Hoje`:'em dia'):'A data da prova já passou.';
+  $('tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" data-t="${k}">${t}</button>`).join('');
+  TABS.forEach(([k])=>$('p-'+k).hidden=k!==tab);
+  if(cur){$('pTag').className='tag '+mCls(C,cur.m);$('pTag').textContent=mName(C,cur.m);$('pDate').textContent=(pd(cur.date)<=today?'previsto para ':'agendado para ')+fmt(pd(cur.date))+(pr.done[cur.id]?' · feita':'');
+    $('pTitle').textContent=cur.title;$('bDone').textContent=pr.done[cur.id]?'Desmarcar':'Marcar como feita';$('bQuiz').textContent=cur.m==='sim'?'Ir para o simulado':cur.m==='rev'||cur.m==='fim'?'6 questões mistas':'3 questões'}
+  const gs=[...new Set(plan.map(i=>i.g))];
+  $('plan').innerHTML=gs.map(g=>{const its=plan.filter(i=>i.g===g),dn=its.filter(i=>pr.done[i.id]).length,open=cur&&its.some(i=>i.id===cur.id);
+    return `<details class="blk"${open?' open':''}><summary><b>${esc(g)}</b><span class="mut">${fmt(pd(its[0].date))} a ${fmt(pd(its[its.length-1].date))}</span><span class="bar" style="width:110px"><i style="width:${dn/its.length*100}%"></i></span><span class="mut">${dn}/${its.length}</span></summary>`+
+    its.map(i=>`<div class="it${pr.done[i.id]?' done':''}${cur&&i.id===cur.id?' now':''}"><input type="checkbox" data-c="${esc(i.id)}" aria-label="Feita"${pr.done[i.id]?' checked':''}><span class="d">${fmt(pd(i.date))}</span><span class="tt"><span class="tag ${mCls(C,i.m)}">${esc(mName(C,i.m))}</span> ${esc(i.title)}</span><button data-o="${esc(i.id)}">Abrir</button></div>`).join('')+'</details>'}).join('');
+  $('mats').innerHTML=C.materias.map((m,k)=>`<details class="blk"${k?'':' open'}><summary><span class="tag ${mCls(C,m.id)}">${esc(m.nome)}</span><span class="mut">${m.q?m.q+' questões':''}${m.peso?' · peso '+m.peso:''} · ${m.topicos.length} tópicos</span></summary><ol style="margin:0 0 14px;padding-left:22px">${m.topicos.map(t=>`<li style="margin:4px 0">${esc(t)} <button class="ai" data-x="${esc(m.id)}" data-tp="${esc(t)}" style="min-height:32px;font-size:13px;margin-left:6px">Explicar</button></li>`).join('')}</ol></details>`).join('');
+  const pf=PERF(C.id);$('pvBox').hidden=!pf;$('pvTxt').innerHTML=md(pf);if(tab==='mat')checkDrivePerfil();
+  const errs=S.errors.filter(e=>e.cid===C.id);
+  $('errs').innerHTML=errs.length?errs.map(e=>`<div class="err"><p class="mut" style="font-size:14px">${esc(e.topic)}</p><p><b>${esc(e.q)}</b></p><p style="color:var(--bad)">Você marcou: ${esc(e.mine)}</p><p style="color:var(--ok)">Certa: ${esc(e.right)}</p><div class="exp">${md(e.exp)}</div><div class="row" style="margin-top:10px"><button data-e="${esc(e.k)}">Entendi, tirar do caderno</button></div></div>`).join(''):'<p class="mut">Vazio por enquanto.</p>';
+  const st=ST(C.id);$('perf').innerHTML='<div class="perf">'+C.materias.map(m=>{const s=st[m.id]||{ok:0,n:0},its=plan.filter(i=>i.m===m.id),dn=its.filter(i=>pr.done[i.id]).length,p=s.n?Math.round(s.ok/s.n*100):0;
+    return `<span>${esc(m.nome)}<br><span class="mut" style="font-size:13px">${dn}/${its.length} pílulas</span></span><span class="bar"><i style="width:${p}%;background:${s.n?(p>=60?'var(--ok)':'var(--acc)'):'var(--ln)'}"></i></span><b>${s.n?p+'% de '+s.n:'sem questões'}</b>`}).join('')+'</div><p class="mut" style="font-size:14px;margin-top:14px">Verde a partir de 60% de acerto. Conta todas as questões que você respondeu aqui: pílulas, 5 minutos e simulados.</p>';
+  $('dates').innerHTML=(C.datas&&C.datas.length?'<h3 style="margin-bottom:10px">Datas</h3><div class="row">'+C.datas.map(([d,t])=>`<span class="tag" style="font-size:15px;padding:6px 12px"><b>${fmt(pd(d))}</b> ${esc(t)}</span>`).join('')+'</div>':'')+(C.info?`<p class="mut" style="font-size:14px;margin-top:12px">${esc(C.info)}</p>`:'');
+  drawScale()}
+
+/* ---------- IA ---------- */
+const CTX=()=>`Aluno: Germano, analista de TI júnior, vai prestar o concurso ${C.nome}, cargo ${C.cargo}${C.banca?', banca '+C.banca:''}, prova em ${fmt(pd(C.prova))}. Ele quase não tem tempo, estuda em pílulas de 20 minutos e pediu explicações como se tivesse 5 anos. Escreva em português do Brasil, frases curtas, sem travessões.`;
+const errMsg=e=>e?.code==='rate_limited'?'Muitas perguntas seguidas. Espera um minutinho e tenta de novo.':e?.code==='not_granted'?'O tutor de IA não foi liberado nesta página.':'Não consegui gerar agora. Tenta de novo.';
+function lock(v){document.querySelectorAll('.ai').forEach(b=>b.disabled=v||!sample)}
+let ctl=null;
+async function explain(topic,disc,box){if(!sample)return;ctl?.abort();ctl=new AbortController();box.textContent='Pensando…';lock(true);
+  const p=`${CTX()}\nAssunto: ${topic}. Disciplina: ${disc}.\nEstruture assim, com estes títulos em negrito:\n**Imagina assim:** uma analogia do dia a dia, simples de verdade (5 a 8 linhas).\n**Agora do jeito da prova:** a explicação correta, com os termos técnicos que a banca usa (até 14 linhas).\n**Decore isso:** 3 a 6 itens curtos começando com "- " (números, portas, siglas, artigos, prazos).\n**Pegadinha:** 1 ou 2 armadilhas comuns em questões.\nUse **negrito** só em termos-chave. Nada antes nem depois.`;
+  try{const r=await sample(p,{signal:ctl.signal,modelTier:'default',onText:({text})=>{box.innerHTML=md(text)}});box.innerHTML=md(r.text)}catch(e){if(e?.name!=='AbortError')box.textContent=errMsg(e)}lock(false)}
+async function genQs(topic,disc,n,mid){const p=`${CTX()}\nCrie ${n} questões inéditas de múltipla escolha no estilo ${C.banca?'da banca '+C.banca:'de banca de concurso'}, nível de concurso para o cargo, sobre: ${topic}. Disciplina: ${disc}. Cada uma com 5 alternativas e só uma correta. Misture conceito, cenário prático e literalidade de norma ou lei. Não coloque a letra nas alternativas. Varie a posição da correta.${PERF(C.id)?'\nSiga este perfil das provas anteriores da banca (estilo, assuntos mais cobrados e pegadinhas):\n'+PERF(C.id):'\nBaseie o estilo no que você sabe das provas anteriores dessa banca para cargos parecidos.'}\nResponda só com JSON, um array de objetos: {"enunciado":"...","alternativas":["...","...","...","...","..."],"correta":0,"explicacao":"primeiro uma frase como para uma criança de 5 anos, depois o porquê técnico, até 4 frases"}.`;
+  const v=await sample.json(p,{modelTier:'default'}),a=Array.isArray(v)?v:v?.questoes||v?.questions||[];
+  return a.filter(q=>q&&typeof q.enunciado==='string'&&Array.isArray(q.alternativas)&&q.alternativas.length>=4&&Number.isInteger(q.correta)&&q.correta>=0&&q.correta<q.alternativas.length).map(q=>({...q,topic,mid}))}
+const L5='ABCDE';
+function record(q,k){const st=ST(C.id);if(q.mid&&C.materias.some(m=>m.id===q.mid)){const s=st[q.mid]||(st[q.mid]={ok:0,n:0});s.n++;if(k===q.correta)s.ok++}
+  if(k!==q.correta){const e={cid:C.id,topic:q.topic.slice(0,160),q:q.enunciado,mine:L5[k]+') '+q.alternativas[k],right:L5[q.correta]+') '+q.alternativas[q.correta],exp:q.explicacao||'',at:Date.now()};e.k='e'+e.at+Math.floor(Math.random()*1e3);S.errors.unshift(e);
+    if(db&&uid)col('erros').doc(e.k).set(e).catch(()=>{})}savePD(C.id)}
+function showQuiz(box,qs){let ok=0,ans=0;box.innerHTML='';
+  qs.forEach((q,n)=>{const d=document.createElement('div');d.className='q';const p=document.createElement('p');p.textContent=(n+1)+'. '+q.enunciado;d.append(p);
+    q.alternativas.forEach((t,k)=>{const b=document.createElement('button');b.className='alt';b.textContent=L5[k]+') '+t;
+      b.onclick=()=>{if(d.dataset.a)return;d.dataset.a=1;ans++;d.querySelectorAll('.alt')[q.correta].classList.add('ok');if(k===q.correta)ok++;else b.classList.add('no');record(q,k);
+        const x=document.createElement('div');x.className='exp';x.innerHTML=md(q.explicacao||'');d.append(x);
+        if(ans===qs.length){const s=document.createElement('p');s.style.fontWeight='700';s.textContent=`Você acertou ${ok} de ${qs.length}. `+(ok/qs.length>=.7?'Mandou bem.':'Os erros foram para o caderno. Relê eles hoje à noite.');box.append(s)}};d.append(b)});box.append(d)})}
+async function quiz(){if(!sample||!cur)return;if(cur.m==='sim'){tab='sim';renderC();return}$('pOut').textContent='';const box=$('pQuiz');box.innerHTML='<p class="mut">Montando as questões…</p>';lock(true);
+  try{const qs=await genQs(cur.topic,mName(C,cur.m),cur.m==='rev'||cur.m==='fim'?6:3,cur.m);if(!qs.length)throw 0;showQuiz(box,qs)}catch(e){box.textContent=errMsg(e)}lock(false)}
+async function five(){if(!sample)return;tab='hoje';renderC();const pool=C.plan.filter(i=>P(C.id).done[i.id]&&C.materias.some(m=>m.id===i.m)),it=pool.length?pool[Math.floor(Math.random()*pool.length)]:cur;
+  $('pOut').textContent='';const box=$('pQuiz');box.innerHTML='<p class="mut">Uma questão rápida de algo que você já viu…</p>';lock(true);
+  try{const qs=await genQs(it.topic,mName(C,it.m),1,it.m);if(!qs.length)throw 0;showQuiz(box,qs)}catch(e){box.textContent=errMsg(e)}lock(false)}
+
+/* simulado */
+let simT=null;
+async function simulado(n){const box=$('simBox');clearInterval(simT);box.innerHTML='<p class="mut">Montando o simulado, leva uns segundos…</p>';lock(true);
+  const ms=C.materias.filter(m=>m.topicos.length),W=ms.reduce((a,m)=>a+(m.q||1),0);let parts=ms.map(m=>({m,k:Math.max(1,Math.round(n*(m.q||1)/W))}));
+  let tot=parts.reduce((a,p)=>a+p.k,0);while(tot>n){const p=parts.reduce((a,b)=>b.k>a.k?b:a);p.k--;tot--}
+  try{const got=await Promise.all(parts.map(p=>genQs(p.m.nome+': '+p.m.topicos.join('; ').slice(0,1800),p.m.nome,p.k,p.m.id).catch(()=>[])));const qs=got.flat();if(!qs.length)throw 0;
+    const sel={},t0=Date.now(),lim=Math.round(qs.length*4);box.innerHTML=`<div class="sim-top"><span class="clock" id="clk">00:00</span><span class="mut">tempo sugerido: ${lim} min</span><button class="pri" id="simGo">Entregar</button></div>`;
+    simT=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1e3),c=$('clk');if(c)c.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+    qs.forEach((q,i)=>{const d=document.createElement('div');d.className='q';const p=document.createElement('p');p.textContent=(i+1)+'. ['+mName(C,q.mid)+'] '+q.enunciado;d.append(p);
+      q.alternativas.forEach((t,k)=>{const b=document.createElement('button');b.className='alt';b.textContent=L5[k]+') '+t;b.onclick=()=>{if(d.dataset.done)return;sel[i]=k;d.querySelectorAll('.alt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};d.append(b)});box.append(d)});
+    $('simGo').onclick=()=>{clearInterval(simT);const per={};let ok=0;
+      box.querySelectorAll('.q').forEach((d,i)=>{const q=qs[i],k=sel[i];d.dataset.done=1;const bs=d.querySelectorAll('.alt');bs[q.correta].classList.add('ok');const r=per[q.mid]||(per[q.mid]={ok:0,n:0});r.n++;
+        if(k===q.correta){ok++;r.ok++}else if(k!==undefined)bs[k].classList.add('no');if(k!==undefined)record(q,k);const x=document.createElement('div');x.className='exp';x.innerHTML=md((k===undefined?'**Em branco.** ':'')+(q.explicacao||''));d.append(x)});
+      const res=document.createElement('div');res.className='card';res.style.margin='12px 0';res.innerHTML=`<h3>Resultado: ${ok} de ${qs.length} (${Math.round(ok/qs.length*100)}%)</h3><p class="mut">`+Object.entries(per).map(([m,r])=>esc(mName(C,m))+': '+r.ok+'/'+r.n).join(' · ')+'</p><p>Os erros foram para o caderno. Role para ver as explicações.</p>';
+      box.prepend(res);$('simGo').disabled=true;res.scrollIntoView({behavior:'smooth'});renderPerfOnly()}}catch(e){box.textContent=errMsg(e)}lock(false)}
+function renderPerfOnly(){const t=tab;renderC();tab=t}
+
+/* tutor */
+const hist=[];
+async function ask(q){const m=$('msgs'),u=document.createElement('div');u.className='m u';u.textContent=q;m.append(u);const a=document.createElement('div');a.className='m a';a.textContent='Pensando…';m.append(a);m.scrollTop=m.scrollHeight;
+  hist.push({role:'user',content:hist.length?q:CTX()+'\nResponda dúvidas de estudo de forma simples, com uma analogia quando ajudar, depois o termo técnico certo. Respostas curtas. Pergunta: '+q});lock(true);
+  try{const r=await sample(hist,{cache:false,modelTier:'default',onText:({text})=>{a.innerHTML=md(text);m.scrollTop=m.scrollHeight}});a.innerHTML=md(r.text);hist.push({role:'assistant',content:r.text})}catch(e){a.textContent=errMsg(e);hist.pop()}lock(false)}
+
+/* adicionar concurso: ler PDF, prints ou texto */
+let SRC={text:'',imgs:[]};
+const fst=t=>{$('fileSt').textContent=t};
+const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function pdfLib(){if(!window.pdfjsLib){const b='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await addScript(b+'pdf.worker.min.js');await addScript(b+'pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js'}return window.pdfjsLib}
+const toJpeg=(cv)=>new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
+async function shrink(file){const bm=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return toJpeg(cv)}
+async function filesToSource(files,prog){const r={text:'',imgs:[]};
+  for(const f of [...files]){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){prog('Abrindo o PDF…');const lib=await pdfLib(),pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+      for(let i=1;i<=pdf.numPages;i++){prog(`Lendo página ${i} de ${pdf.numPages}…`);const tc=await(await pdf.getPage(i)).getTextContent();t+=tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n'}
+      if(t.replace(/\s/g,'').length>300*Math.min(pdf.numPages,3))r.text+=t+'\n';
+      else{for(let i=1;i<=Math.min(pdf.numPages,10);i++){prog(`PDF escaneado: convertendo página ${i}…`);const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,1500/v0.width)}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;r.imgs.push(await toJpeg(cv))}}}
+    else if(f.type.startsWith('image/'))r.imgs.push(await shrink(f))}
+  r.imgs=r.imgs.slice(0,10);if(r.imgs.length&&!imgOK){r.imgs=[];if(!r.text)throw{msg:'Este visualizador não aceita imagens para a IA. Envie PDF com texto.'}}return r}
+async function readFiles(files){SRC={text:'',imgs:[]};if(!files.length)return;
+  try{SRC=await filesToSource(files,fst);
+    fst((SRC.text?Math.round(SRC.text.length/1000)+' mil caracteres de texto':'')+(SRC.imgs.length?(SRC.text?' e ':'')+SRC.imgs.length+' imagem(ns)':'')+'. Lendo os dados do concurso…');await readInfo()}
+  catch(e){fst(e?.msg||(e?.code?errMsg(e):'Não consegui abrir esse arquivo. Tente outro PDF, prints ou cole o texto.'))}}
+const AJ=o=>SRC.imgs.length?{...o,images:SRC.imgs}:o;
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function infoText(t){let s=t.slice(0,25000);const re=/cronograma|data prov[aá]vel|aplica[cç][aã]o das provas|realiza[cç][aã]o das provas|per[ií]odo de inscri|remunera|vencimento/gi;let m,n=0;
+  while((m=re.exec(t))&&n<10){if(m.index>25000){s+='\n...\n'+t.slice(Math.max(0,m.index-1200),m.index+2500);n++;re.lastIndex=m.index+2500}}return s.slice(0,60000)}
+const PERFIL='Perfil do candidato: Germano, formado em Engenharia de Computação, trabalha como analista de TI com suporte N1/N2, redes, infraestrutura e cibersegurança; faz MBA em Big Data e CST em Defesa Cibernética. Cargos de nível superior que aceitam qualquer graduação também servem para ele.';
+let CARGOS=[];
+async function readInfo(){lock(true);
+  const p=`Você recebe ${SRC.imgs.length?'imagens':'o texto'} de um edital ou da página de um concurso público brasileiro. ${PERFIL}\nExtraia: nome curto do concurso (órgão e ano), banca organizadora, data da prova objetiva, início e fim das inscrições e TODOS os cargos/áreas oferecidos. Para cada cargo diga escolaridade, vagas (texto curto, ex.: "2 + CR"), salário inicial se houver, e se combina com o perfil do candidato (área de TI, redes, infraestrutura, sistemas, segurança ou dados, ou cargo de nível superior que aceita qualquer graduação). Datas em AAAA-MM-DD ou null.\nResponda só com JSON: {"nome":"","banca":"","prova":null,"inscricao_inicio":null,"inscricao_fim":null,"cargos":[{"nome":"","escolaridade":"","vagas":"","salario":"","aderente":true,"motivo":"até 12 palavras"}]}`+(SRC.text?'\n\nTEXTO:\n'+infoText(SRC.text):'');
+  try{const v=await sample.json(p,AJ({modelTier:'default'}));if(v?.nome&&!$('fN').value)$('fN').value=String(v.nome).slice(0,80);if(v?.banca&&!$('fB').value)$('fB').value=String(v.banca).slice(0,60);
+    const dt=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';if(dt(v?.prova))$('fP').value=v.prova;if(dt(v?.inscricao_fim))$('fI').value=v.inscricao_fim;
+    CARGOS=(Array.isArray(v?.cargos)?v.cargos:[]).filter(c=>c&&c.nome).map(c=>({nome:String(c.nome).slice(0,140),esc:String(c.escolaridade||'').slice(0,40),vagas:String(c.vagas||'').slice(0,30),sal:String(c.salario||'').slice(0,40),ad:!!c.aderente,mot:String(c.motivo||'').slice(0,120)})).sort((a,b)=>b.ad-a.ad);
+    $('cargoL').innerHTML=CARGOS.map(c=>`<option value="${esc(c.nome)}">`).join('');renderChips();
+    const ad=CARGOS.filter(c=>c.ad);if(ad.length===1&&!$('fC').value){$('fC').value=ad[0].nome;renderChips()}
+    fst(CARGOS.length?`Achei ${CARGOS.length} cargo(s)`+(ad.length?`, ${ad.length} combinando com seu perfil (marcados com ★)`:', nenhum de TI')+'. Escolha o cargo e confira a data da prova.':'Li o arquivo, mas não achei a lista de cargos. Digite o cargo.')}
+  catch(e){fst(errMsg(e))}lock(false)}
+function renderChips(){const sel=$('fC').value;$('cargoChips').innerHTML=CARGOS.map((c,i)=>`<button type="button" class="chip${c.nome===sel?' on':''}" data-k="${i}" title="${esc([c.esc,c.vagas&&'vagas: '+c.vagas,c.sal,c.mot].filter(Boolean).join(' · '))}">${c.ad?'★ ':''}${esc(c.nome)}${c.vagas?' · '+esc(c.vagas):''}${c.sal?' · '+esc(c.sal):''}</button>`).join('');
+  const c=CARGOS.find(x=>x.nome===sel);if(c&&c.mot)$('cargoChips').insertAdjacentHTML('beforeend',`<span class="mut" style="font-size:14px;width:100%">${esc(c.mot)}</span>`)}
+async function pool(tasks,n){const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<tasks.length){const k=i++;out[k]=await tasks[k]().catch(()=>null)}}));return out}
+async function extractMaterias(cargo){
+  const rule=`Cargo de interesse: "${cargo}". Extraia (1) as matérias e tópicos do conteúdo programático da prova objetiva que valem para esse cargo, incluindo matérias comuns a todos os cargos ou ao nível dele (como Língua Portuguesa e Legislação) quando o edital disser que valem para ele; (2) o quadro de provas desse cargo: número de questões e peso por matéria, se aparecer. Quebre conteúdos longos em tópicos curtos, cada um estudável em 20 minutos. Não invente nada que não esteja no material; se não houver nada, devolva listas vazias.\nResponda só com JSON: {"materias":[{"nome":"","topicos":[""]}],"quadro":[{"materia":"","q":0,"peso":1}]}`;
+  let res;if(SRC.text){const t=SRC.text,ch=[];for(let i=0;i<t.length;i+=44000)ch.push(t.slice(Math.max(0,i-1000),i+44000));
+    let done=0;res=await pool(ch.map((c,i)=>async()=>{const r=await sample.json(`Trecho ${i+1} de ${ch.length} de um edital.\n${rule}\n\nTRECHO:\n${c}`,{modelTier:'default'});$('addOut').innerHTML=`<p class="mut">Lendo o edital: parte ${++done} de ${ch.length}…</p>`;return r}),3)}
+  else res=[await sample.json('Imagens de edital ou página de concurso.\n'+rule,AJ({modelTier:'complex'}))];
+  const M=[],Q=[];res.forEach(r=>{(r?.materias||[]).forEach(m=>{if(!m?.nome||!Array.isArray(m.topicos))return;const k=norm(m.nome);let x=M.find(y=>y.k===k||y.k.includes(k)||k.includes(y.k));if(!x){x={k,nome:String(m.nome).slice(0,80),t:[]};M.push(x)}
+    m.topicos.forEach(t=>{t=String(t).slice(0,200);if(t&&!x.t.some(u=>norm(u)===norm(t)))x.t.push(t)})});(r?.quadro||[]).forEach(q=>q?.materia&&Q.push(q))});
+  return M.filter(m=>m.t.length).map((m,i)=>{const q=Q.find(q=>{const a=norm(q.materia);return a===m.k||a.includes(m.k)||m.k.includes(a)});return{id:'m'+i,nome:m.nome,q:+q?.q||0,peso:+q?.peso||1,topicos:m.t.slice(0,30)}})}
+async function parseEdital(){const out=$('addOut');if(!sample){out.textContent='O tutor de IA precisa estar disponível para ler o edital.';return}
+  if(!SRC.text&&!SRC.imgs.length){const t=$('fT').value.trim();if(t)SRC.text=t;else{out.textContent='Envie o edital (PDF), prints ou cole o texto primeiro.';return}}
+  out.innerHTML='<p class="mut">Lendo o conteúdo programático do cargo…</p>';lock(true);
+  try{const ms=await extractMaterias($('fC').value.trim());
+    if(!ms.length)throw 0;const id='c'+Date.now().toString(36),prova=$('fP').value,ins=$('fI').value,ini=$('fS').value||iso(today);
+    const c={id,nome:$('fN').value.trim(),cargo:$('fC').value.trim(),banca:$('fB').value.trim(),prova,inicio:ini,datas:[...(ins?[[ins,'fim inscrição']]:[]),[prova,'prova']],materias:ms,
+      info:'Prova: '+ms.map(m=>m.nome+(m.q?' '+m.q+' questões':'')+(m.peso!==1?' (peso '+m.peso+')':'')).join(', ')+'.'};
+    c.plan=buildPlan(c);if(!c.plan.length){out.textContent='A data da prova precisa ser depois do início dos estudos.';lock(false);return}
+    S.custom.push(c);await saveConc(c);$('addM').hidden=true;$('addF').reset();out.innerHTML='';SRC={text:'',imgs:[]};CARGOS=[];$('cargoChips').innerHTML='';fst('');route('c-'+id)}catch(e){out.textContent=e?.code?errMsg(e):'Não consegui identificar as matérias nesse texto. Confira se colou o conteúdo programático do cargo e tente de novo.'}lock(false)}
+
+/* ---------- monitoramento ---------- */
+const AREAS=['Todas','TI','Segurança','Dados','Qualquer graduação'];let areaSel='Todas',RAD=[],mcp=null,TASKS=[],INF=null;
+const taskOf=org=>TASKS.find(t=>t.name==='Monitorar: '+org);
+const PREV=[
+ {a:'TI',n:'TRT-3 (MG)',c:'Analista e Técnico Judiciário, inclusive TI',s:'Contratação da banca prevista até março de 2027; edital em 2027. Tem vara em Juiz de Fora.'},
+ {a:'TI',n:'TJMG',c:'Servidores, inclusive TI',s:'Licitação da banca prevista para o 1º semestre de 2027.'},
+ {a:'Dados',n:'ANPD',c:'Especialista em Regulação de Proteção de Dados (TI)',s:'Cebraspe contratado em 01/12/2026; edital previsto para 18/12/2026 e provas em 18/04/2027 (datas preliminares).'}];
+const FORA=[
+ {a:'TI',n:'Cofen',c:'Analista de TIC, Analista de Sistemas, Analista de Suporte Técnico',s:'R$ 18.950,52 · inscrições até 11/01/2027 · prova 28/02/2027 · Quadrix · CLT, Brasília'},
+ {a:'TI',n:'CONFEF',c:'Técnico de TI e cargos de nível superior de TI',s:'R$ 5.615 a R$ 9.350 · inscrições até 11/01/2027 · prova 07/03/2027 · Quadrix · Brasília'}];
+function areaOf(e){const d=String(e.description||''),m=d.match(/^\s*[ÁA]rea:\s*([^\n]+)/i);if(m){const v=norm(m[1]);return v.includes('qualquer')||v.includes('geral')?'Qualquer graduação':v.includes('dado')?'Dados':v.includes('segur')?'Segurança':'TI'}
+  const t=norm((e.summary||'')+' '+d);return /qualquer (area|graduacao|formacao)|sem especialidade|nivel superior completo em qualquer/.test(t)?'Qualquer graduação':/cientista de dados|analista de dados|big data|\bbi\b/.test(t)?'Dados':/seguranca da informacao|ciber|\bsoc\b/.test(t)?'Segurança':'TI'}
+function parseRadar(evs){const G={};(evs||[]).filter(e=>/^Concurso:/i.test(e?.summary||'')).forEach(e=>{const parts=e.summary.replace(/^Concurso:\s*/i,'').split(' - ').map(s=>s.trim()),org=parts[0]||'',
+    kind=/prova/i.test(parts[parts.length-1])?'prova':'fim',cargo=parts.length>2?parts.slice(1,-1).join(' - '):'',date=e.start?.date||(e.start?.dateTime||'').slice(0,10),g=G[org]||(G[org]={org,cargo:'',area:areaOf(e),ev:{},desc:'',link:''});
+    if(cargo&&!g.cargo)g.cargo=cargo;if(date)g.ev[kind]=date;const d=String(e.description||'');if(d.length>g.desc.length){g.desc=d;const L=d.match(/https:\/\/[^\s)]+/g);g.link=L?L[L.length-1]:''}});
+  return Object.values(G).map(g=>({...g,key:pd(g.ev.fim||g.ev.prova||'2099-01-01')})).sort((a,b)=>a.key-b.key)}
+function renderRadar(){$('areaF').innerHTML=AREAS.map(a=>`<button class="chip${a===areaSel?' on':''}" data-a="${a}">${a}</button>`).join('');
+  const ok=x=>areaSel==='Todas'||x.a===areaSel||x.area===areaSel,list=RAD.filter(ok);
+  $('radar').innerHTML=list.length?list.map((g,i)=>{const f=g.ev.fim&&pd(g.ev.fim),p=g.ev.prova&&pd(g.ev.prova),ref=f||p,left=ref?diff(ref,today):null,past=left!==null&&left<0,
+    info=g.desc.replace(/^\s*[ÁA]rea:[^\n]*\n?/i,'').replace(/https:\/\/\S+/g,'').trim().slice(0,260);
+    return `<div class="rad${past?' past':''}" data-info="r:${i}" tabindex="0"><div class="dd">${left===null?'<b>?</b>':past?'<b>–</b><span>encerrado</span>':`<b>${left}</b><span>dias p/ ${f?'inscrição':'prova'}</span>`}</div>
+    <div><span class="tag ${g.area==='TI'?'t0':g.area==='Segurança'?'t1':g.area==='Dados'?'t3':'t4'}">${esc(g.area)}</span><h3>${esc(g.org)}</h3>${g.cargo?`<p><b>${esc(g.cargo)}</b></p>`:''}
+    <p class="mut">${f?'Inscrições até '+fmt(f):''}${f&&p?' · ':''}${p?'Prova '+fmt(p):''}</p>${info?`<p class="mut" style="font-size:14px">${esc(info)}</p>`:''}</div>
+    <div class="acts">${taskOf(g.org)?'<span class="tag t3">monitorando</span>':''}<button data-open="r:${i}">Ver tudo</button></div></div>`}).join('')
+    :`<p class="mut">${RAD.length?`Nada em ${esc(areaSel)}. <button class="chip" data-a="Todas">Ver todos os ${RAD.length}</button>`:'Nenhum concurso aberto encontrado ainda. As buscas automáticas colocam aqui o que acharem.'}</p>`;
+  const row=(x,i,k)=>`<div class="rad" data-info="${k}:${i}" tabindex="0"><div class="dd"><span class="tag ${x.a==='Dados'?'t3':'t0'}">${esc(x.a)}</span></div><div><h3>${esc(x.n)}</h3><p><b>${esc(x.c)}</b></p><p class="mut" style="font-size:14px">${esc(x.s)}</p></div><div class="acts">${taskOf(x.n)?'<span class="tag t3">monitorando</span>':''}</div></div>`;
+  $('prev').innerHTML=PREV.filter(ok).map((x,i)=>row(x,i,'p')).join('')||'<p class="mut">Nada previsto nesta área.</p>';$('fora').innerHTML=FORA.filter(ok).map((x,i)=>row(x,i,'f')).join('')||'<p class="mut">Nada nesta área.</p>'}
+async function srv(name){return mcp&&typeof mcp.server==='function'?await mcp.server(name):null}
+async function loadMon(){try{mcp=await claude.use('mcp')}catch(e){}
+  if(!mcp){$('monSt').textContent='Para ver o radar, abra o StudyHub no claude.ai com o Google Agenda conectado.';$('tasks').innerHTML='<p class="mut">Indisponível nesta visualização.</p>';renderRadar();return}
+  try{mcp.watchTool('Google Calendar','search_events',{query:'Concurso',pageSize:50},ev=>{if(ev?.type==='data'){const pl=ev.result?.payload;RAD=parseRadar(pl?.events||[]);
+      $('monSt').textContent=RAD.length?`${RAD.length} concurso(s) no radar, lidos da sua agenda.`:'';renderRadar()}
+    else if(ev?.type==='error'){$('monSt').textContent='Não consegui ler sua agenda agora. Confira se o Google Agenda está conectado no claude.ai.'}},{refetchInterval:300000})}catch(e){$('monSt').textContent='Não consegui ler sua agenda agora.'}
+  checkDriveConcursos();setInterval(checkDriveConcursos,120000);
+  try{mcp.watchTool('Claude Code Remote','list_triggers',{enabled:true,limit:50},ev=>{if(ev?.type==='error'){const p=document.createElement('p');p.className='mut';p.textContent=ev.error?.code==='approval_required'?'As buscas automáticas aparecem aqui depois que você autorizar uma vez (toque em Buscar agora).':mcpMsg(ev.error||{},'listar as buscas automáticas');$('tasks').replaceChildren(p);return}if(ev?.type!=='data')return;TASKS=(ev.result?.payload?.triggers||ev.result?.payload?.data||[]).filter(t=>/concurso|radar|monitorar/i.test(t.name||''));renderTasks();renderRadar()})}catch(e){$('tasks').innerHTML='<p class="mut">Não consegui listar as buscas automáticas.</p>'}
+  renderRadar()}
+function lastRun(t){const r=t.last_run;if(!r)return 'ainda não rodou';const s=String(r.status||'').replace('ROUTINE_RUN_STATUS_','');
+  const q=r.finished_at||r.fired_at,d=q?new Date(q).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  return esc((s==='SUCCEEDED'?'última: deu certo':s==='FAILED'?'última: falhou':s==='RUNNING'||s==='PENDING'?'rodando agora':'última: '+s.toLowerCase())+(d&&s!=='RUNNING'&&s!=='PENDING'?' em '+d:''))}
+function renderTasks(){const ts=TASKS;
+      $('tasks').innerHTML=ts.length?ts.map(t=>`<div class="tsk"><b>${esc(t.name)}</b><span class="mut">próxima: ${t.next_run_at?esc(new Date(t.next_run_at).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})):'–'}</span><span class="mut">${lastRun(t)}</span><button data-fire="${esc(t.id)}" style="min-height:36px">Rodar agora</button></div>`).join(''):'<p class="mut">Nenhuma busca automática encontrada.</p>';
+      const rad=ts.find(t=>/radar/i.test(t.name));if(rad){$('scanNow').hidden=false;$('scanNow').dataset.fire=rad.id}}
+function itemOf(key){const[k,i]=key.split(':'),ok=x=>areaSel==='Todas'||x.a===areaSel||x.area===areaSel;
+  if(k==='r'){const g=RAD.filter(ok)[+i];return g&&{org:g.org,cargo:g.cargo,area:g.area,fim:g.ev.fim,prova:g.ev.prova,desc:g.desc.replace(/^\s*[ÁA]rea:[^\n]*\n?/i,''),link:g.link,kind:'Inscrições no radar'}}
+  const x=(k==='p'?PREV:FORA).filter(ok)[+i];return x&&{org:x.n,cargo:x.c,area:x.a,desc:x.s,link:'',kind:k==='p'?'Previsto, ainda sem edital':'Aberto, fora da região'}}
+const slug=s=>norm(s).replace(/ /g,'-').slice(0,60);
+function monBtn(){const t=INF&&taskOf(INF.org);$('infMon').textContent=t?'Parar de monitorar':'Monitorar';$('infMon').disabled=!mcp}
+let infTimer=null;
+function openInfo(key){const x=itemOf(key);if(!x)return;INF=x;INF.slug=slug(x.org);$('infA').className='tag '+(x.area==='TI'?'t0':x.area==='Segurança'?'t1':x.area==='Dados'?'t3':'t4');$('infA').textContent=x.area;$('infK').textContent=x.kind;
+  $('infT').textContent=x.org;$('infC').textContent=x.cargo||'';$('infMs').textContent='';monBtn();$('infM').hidden=false;
+  const cached=(S.info||{})[INF.slug];if(cached)renderInfo(cached);else renderBasic();loadInfo(INF.slug,!cached)}
+function renderBasic(){const x=INF,d=x.desc||'';$('infF').innerHTML=[['Inscrições até',x.fim&&fmt(pd(x.fim))],['Prova',x.prova&&fmt(pd(x.prova))]].filter(f=>f[1]).map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+  $('infCg').innerHTML='';$('infO').innerHTML='';$('infD').textContent=d.replace(/https:\/\/\S+/g,'').trim();$('infL').hidden=!x.link;if(x.link)$('infL').href=x.link}
+function renderInfo(v){const dd=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?fmt(pd(s)):s||'';
+  const F=[['Situação',v.status],['Inscrições',v.inscricao_inicio||v.inscricao_fim?[dd(v.inscricao_inicio),dd(v.inscricao_fim)].filter(Boolean).join(' a '):''],['Prova',dd(v.prova)],['Taxa',v.taxa],['Banca',v.banca],['Regime',v.regime],['Cidades de prova',v.cidades_prova],['Lotação',v.lotacao],['Etapas',v.etapas]].filter(f=>f[1]);
+  $('infF').innerHTML=F.map(([a,b])=>`<div><span>${a}</span><b>${esc(String(b).slice(0,160))}</b></div>`).join('');
+  const cg=(Array.isArray(v.cargos)?v.cargos:[]).slice().sort((a,b)=>(b.aderente?1:0)-(a.aderente?1:0));
+  $('infCg').innerHTML=cg.length?'<h3 style="margin:14px 0 4px">Cargos</h3>'+cg.map(c=>`<div class="cg"><span>${c.aderente?'★ ':''}<b style="white-space:normal">${esc(c.nome)}</b></span><b>${esc(c.vagas||'')}</b><b>${esc(c.salario||'')}</b>${c.requisitos||c.escolaridade?`<span class="mut">${esc([c.escolaridade,c.requisitos].filter(Boolean).join(' · '))}</span>`:''}</div>`).join(''):'';
+  $('infO').innerHTML=v.resumo?md(v.resumo):'';$('infD').textContent='';const L=v.edital_link&&/^https:\/\//.test(v.edital_link)?v.edital_link:INF.link;$('infL').hidden=!L;if(L)$('infL').href=L;
+  $('infUp').textContent='Informações lidas do '+(v.status&&/previst/i.test(v.status)?'material oficial':'edital oficial')+(v.atualizado?', atualizadas em '+dd(v.atualizado):'')+'.'}
+const unmd=t=>String(t).replace(/\\([\\`*_{}\[\]()#+\-.!|~>])/g,'$1');
+function pj(t){t=String(t||'');for(const s of [t,unmd(t)]){try{return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch(e){}}return null}
+async function findInfo(sl){const d=await srv('Google Drive');if(!d)return null;const r=await d.search_files({query:`title contains 'StudyHub info - ${sl}' and trashed = false`,orderBy:'modifiedTime desc',pageSize:1,excludeContentSnippets:true});
+  const f=(r?.files||[])[0];if(!f?.id)return null;const raw=await d.read_file_content({fileId:f.id});const t=String(typeof raw==='string'?raw:raw?.content||raw?.text||raw?.fileContent||raw?.textContent||'');
+  return pj(t)}
+const asked={};
+async function loadInfo(sl,show){clearInterval(infTimer);if(!mcp){if(show)$('infUp').textContent='Abra no claude.ai para eu carregar as informações do edital.';return}
+  if(show)$('infUp').textContent='Carregando as informações do edital…';
+  try{const v=await findInfo(sl);if(v){S.info=S.info||{};S.info[sl]=v;saveLocal();if(INF&&INF.slug===sl)renderInfo(v);return}}catch(e){}
+  if(!asked[sl]){try{await requestInfo(INF);asked[sl]=1}catch(e){const u=$('infUp');u.textContent=mcpMsg(e,'pedir a leitura do edital')+' ';const bb=document.createElement('button');bb.className='btn';bb.textContent='Buscar informações do edital';
+    bb.onclick=async()=>{bb.disabled=true;bb.textContent='Pedindo…';try{await requestInfo(INF);asked[sl]=1;u.textContent='Pedido feito. Em uns 10 minutos as informações do edital aparecem aqui.';loadInfo(sl)}catch(e2){bb.disabled=false;bb.textContent='Tentar de novo';u.firstChild.textContent=mcpMsg(e2,'pedir a leitura do edital')+' '}};u.append(bb);return}}
+  if(INF&&INF.slug===sl)$('infUp').textContent='Estou lendo o edital oficial agora. Em poucos minutos as informações completas aparecem aqui; pode deixar aberto ou voltar depois.';
+  let n=0;infTimer=setInterval(async()=>{if(++n>30||$('infM').hidden||!INF||INF.slug!==sl){clearInterval(infTimer);return}try{const v=await findInfo(sl);if(v){clearInterval(infTimer);S.info=S.info||{};S.info[sl]=v;saveLocal();renderInfo(v)}}catch(e){}},30000)}
+const INFO_FMT=`{"org":"","atualizado":"AAAA-MM-DD","status":"inscrições abertas | previsto | encerrado","banca":"","edital_link":"https://...","inscricao_inicio":"AAAA-MM-DD","inscricao_fim":"AAAA-MM-DD","prova":"AAAA-MM-DD","taxa":"","cidades_prova":"","lotacao":"","regime":"","etapas":"","cargos":[{"nome":"","escolaridade":"","requisitos":"","vagas":"","salario":"","aderente":true}],"resumo":"","fontes":["https://..."]}`;
+const INFO_RULES=`O campo "resumo" é um panorama em português simples, sem travessões, com estes títulos em negrito: **O órgão e o cargo**, **O que faz no dia a dia**, **Requisitos e regime**, **Como é a prova**, **Vale a pena para o Germano?** (ele é de Juiz de Fora, formado em Engenharia de Computação, analista de TI com redes, infraestrutura e cibersegurança, faz MBA em Big Data e CST em Defesa Cibernética; cargos que aceitam qualquer graduação também servem), **Próximos passos**. Tudo baseado no que você leu nas fontes oficiais; não escreva "confira no edital", e só diga que algo não foi divulgado quando de fato não foi. Em "cargos", liste todos os cargos e marque "aderente" true nos de TI, segurança ou dados e nos de nível superior que aceitam qualquer graduação. Datas desconhecidas ficam null.`;
+async function requestInfo(x){const env=await envId(),at=new Date(Date.now()+60000).toISOString().replace(/\.\d+Z$/,'Z');
+  const prompt=`Pesquise e salve as informações oficiais do concurso "${x.org}"${x.cargo?' (cargo de interesse: '+x.cargo+')':''} para o Meu StudyHub do Germano. O que já se sabe: ${(x.desc||'nada além do nome').slice(0,600)}${x.link?' Link: '+x.link:''}\n1. Comece pelas referências que ele usa no StudyHub: o feed do blog do Gran Cursos (https://blog.grancursosonline.com.br/feed/) e o artigo do concurso no blog do Gran, que costuma resumir o concurso e explicar como as provas funcionam (etapas, número de questões, pesos, critérios). Use esse resumo como base do panorama e confirme datas, vagas e salários no edital oficial (site da banca, do órgão ou Diário Oficial). Ache o edital oficial mais recente e leia com WebFetch, incluindo anexos de cargos, vagas, remuneração e cronograma. Se ainda não houver edital, use o material oficial disponível (extrato de contrato com banca no Diário Oficial, portaria de comissão, autorização) e notícias de sites de concursos só para localizar esse material.\n2. Monte um JSON exatamente neste formato: ${INFO_FMT}\n${INFO_RULES}\n3. Salve no Google Drive dele com create_file: título exatamente "StudyHub info - ${slug(x.org)}", textContent com só o JSON, contentMimeType "text/plain" e disableConversionToGoogleType true.\n4. Não precisa mandar mensagem.`;
+  await cc('create_trigger',{create_new_session_on_fire:true,name:'Informações: '+x.org,run_once_at:at,prompt,initiation:'human_request',notifications:{},...(env?{environment_id:env}:{})})}
+async function toggleMon(){if(!INF)return;if(!mcp){$('infMs').textContent=mcpMsg({code:'no_mcp'});return}const b=$('infMon'),ms=$('infMs'),t=taskOf(INF.org);b.disabled=true;
+  try{
+    if(t){await cc('delete_trigger',{trigger_id:t.id});TASKS=TASKS.filter(x=>x!==t);ms.textContent='Monitoramento desligado.'}
+    else{ms.textContent='Criando a busca automática…';const env=await envId();
+      const x=INF,prompt=`Você monitora para o Germano (Juiz de Fora, MG; Engenharia de Computação, analista de TI com redes, infraestrutura e cibersegurança; MBA em Big Data em andamento) o concurso: ${x.org}${x.cargo?', cargo '+x.cargo:''}. Informações conhecidas: ${x.desc||'nenhuma'}${x.link?' Link: '+x.link:''}. Responda em português do Brasil, de forma direta, sem travessões.\n1. Procure (WebSearch e WebFetch, e um navegador se precisar) edital, retificações, comunicados, mudanças de datas, locais de prova e resultados desse concurso publicados desde a última semana. Confirme sempre no site oficial da banca ou do órgão ou no Diário Oficial; sites de notícias servem só para descobrir.\n2. No Google Calendar principal dele, os eventos desse concurso têm título começando com "Concurso: ${x.org}". Se uma data mudou, atualize o evento e acrescente na descrição "Atualizado em [data]: [o que mudou e qual documento]". Se saiu edital ou surgiu prazo novo sem evento, crie evento de dia inteiro, marcado como livre, com título "Concurso: ${x.org} - [cargo] - fim das inscrições" (ou "Concurso: ${x.org} - prova"), lembretes pop-up 7 dias e 1 dia antes; a primeira linha da descrição é "Área: ${x.area}", depois banca, cargos, vagas, salário, regime, datas e cidades de prova, e na última linha o link oficial começando com https://.\n3. Mande ao Germano uma mensagem curta com o que mudou (com link) ou, se nada mudou, uma linha dizendo isso e o próximo prazo. Se o concurso já tiver resultado final homologado, avise e sugira desativar a tarefa agendada "Monitorar: ${x.org}".`;
+      const r=await cc('create_trigger',{create_new_session_on_fire:true,name:'Monitorar: '+x.org,cron_expression:'CRON_TZ=America/Sao_Paulo 46 17 * * 2',prompt,initiation:'human_request',notifications:{push:true},...(env?{environment_id:env}:{})});
+      const id=r?.trigger?.id||r?.id||(JSON.stringify(r).match(/trig_[A-Za-z0-9]+/)||[])[0];TASKS.push({id,name:'Monitorar: '+x.org,next_run_at:r?.trigger?.next_run_at});
+      ms.textContent='Monitorando: toda terça às 17h46 eu procuro novidades desse concurso, atualizo sua agenda e te aviso.'}
+    renderTasks();renderRadar()}catch(e){ms.textContent=mcpMsg(e,'ligar o monitoramento')}b.disabled=false;monBtn()}
+function openStudy(x){$('infM').hidden=true;$('addF').reset();SRC={text:'',imgs:[]};CARGOS=[];$('cargoChips').innerHTML='';$('fN').value=x.org;$('fC').value=x.cargo||'';if(x.prova)$('fP').value=x.prova;if(x.fim)$('fI').value=x.fim;
+  fst(x.link?'Baixe o edital no link do concurso e envie aqui. Eu leio e monto o plano.':'Envie o edital ou prints do concurso para eu montar o plano.');$('addM').hidden=false}
+async function buildPerfil(files){const st=t=>{$('pvSt').textContent=t};if(!sample){st('O tutor de IA não está disponível nesta visualização.');return}lock(true);
+  try{const src=await filesToSource(files,st);st('Analisando as provas…');const old=PERF(C.id);
+    const p=`${CTX()}\nVocê recebe ${src.imgs.length?'imagens':'o texto'} de provas anteriores de concurso. Monte um perfil da banca para gerar questões parecidas para o cargo ${C.cargo}: estilo dos enunciados e alternativas, uso de casos práticos ou literalidade, assuntos mais cobrados por matéria (com frequência aproximada), pegadinhas recorrentes e 2 exemplos curtos de formato de enunciado (inventados, não copie questões). Em tópicos curtos, até 2500 caracteres.${old?' Já existe um perfil; combine com ele:\n'+old:''}\nResponda só com JSON: {"perfil":"..."}`+(src.text?'\n\nPROVAS:\n'+src.text.slice(0,70000):'');
+    const v=await sample.json(p,src.imgs.length?{modelTier:'complex',images:src.imgs}:{modelTier:'complex'}),pf=String(v?.perfil||'').slice(0,3500);if(!pf)throw 0;
+    S.perfil=S.perfil||{};S.perfil[C.id]=pf;savePD(C.id);renderC();st('Perfil da banca atualizado. As próximas questões e simulados já seguem esse estilo.')}
+  catch(e){st(e?.msg||(e?.code?errMsg(e):'Não consegui ler essas provas. Tente PDF com texto ou prints mais nítidos.'))}lock(false)}
+async function requestEdital(x){const id='c'+Date.now().toString(36);if(!mcp){return 'Abra o StudyHub no claude.ai para eu poder buscar o edital.'}
+  const env=await envId(),at=new Date(Date.now()+90000).toISOString().replace(/\.\d+Z$/,'Z');
+  const prompt=`Monte um concurso para o Meu StudyHub do Germano. Concurso: ${x.org}. Cargo: ${x.cargo||'escolha o cargo que combina com o perfil dele: Engenharia de Computação, analista de TI com redes, infraestrutura e cibersegurança, MBA em Big Data em andamento; se não houver de TI ou dados, um cargo de nível superior que aceite qualquer graduação'}.${x.fim?' Fim das inscrições informado: '+x.fim+'.':''}${x.link?' Link conhecido: '+x.link:''}\nResponda em português do Brasil, sem travessões.\n1. Comece pelas referências que ele usa no StudyHub: o feed do blog do Gran Cursos (https://blog.grancursosonline.com.br/feed/) e o artigo do concurso no blog do Gran, que costuma resumir o concurso e explicar como as provas funcionam (etapas, número de questões, pesos, critérios). Use esse resumo como base do panorama e confirme datas, vagas e salários no edital oficial (site da banca, do órgão ou Diário Oficial). Ache o edital oficial mais recente e leia por inteiro com WebFetch, incluindo os anexos de conteúdo programático e o cronograma.\n2. Extraia para esse cargo: banca, data da prova objetiva, fim das inscrições, as matérias da prova objetiva com seus tópicos (quebre em tópicos curtos estudáveis em 20 minutos, no máximo 30 por matéria, sem inventar nada que não esteja no edital), o número de questões e o peso de cada matéria, e um resumo de uma ou duas linhas (vagas, salário, regime, cidades de prova, etapas).\n3. Procure 2 provas anteriores da mesma banca para cargos parecidos (comece pelo Gran Questões, https://questoes.grancursosonline.com.br/provas) e escreva, com suas palavras e sem copiar questões, um perfil da banca de até 2500 caracteres: formato, estilo dos enunciados, assuntos mais cobrados, pegadinhas.\n4. Salve no Google Drive dele um arquivo de texto com título exatamente "StudyHub concurso - ${id}", usando create_file com textContent, contentMimeType "text/plain" e disableConversionToGoogleType true. O conteúdo deve ser só um JSON válido neste formato: {"nome":"","cargo":"","banca":"","prova":"AAAA-MM-DD","inscricao_fim":"AAAA-MM-DD","info":"","materias":[{"nome":"","q":0,"peso":1,"topicos":[""]}],"perfil":"","fontes":["https://..."]}. Datas desconhecidas ficam null.\n5. Mande uma mensagem curta: "${x.org} já está no seu Meu StudyHub, é só abrir." Se não houver edital publicado, salve o JSON mesmo assim com "materias": [] e explique em "info", e avise isso na mensagem.`;
+  await cc('create_trigger',{create_new_session_on_fire:true,name:'Montar concurso: '+x.org,run_once_at:at,prompt,initiation:'human_request',notifications:{push:true},...(env?{environment_id:env}:{})});
+  S.pend=S.pend||[];S.pend.push({id,nome:x.org,cargo:x.cargo||'',at:Date.now()});saveLocal();renderHome();return ''}
+async function checkDriveConcursos(){if(!mcp)return;try{const d=await srv('Google Drive');if(!d)return;
+    const r=await d.search_files({query:"title contains 'StudyHub concurso - ' and trashed = false",orderBy:'modifiedTime desc',pageSize:20,excludeContentSnippets:true});
+    const fs=(r?.files||[]).filter(f=>f&&f.id);let changed=false;
+    for(const f of fs){const id=((f.title||f.name||'').match(/StudyHub concurso - (c[a-z0-9]+)/)||[])[1];if(!id||S.custom.some(c=>c.id===id)||(S.skip||{})[id])continue;
+      const raw=await d.read_file_content({fileId:f.id});let t=typeof raw==='string'?raw:raw?.content||raw?.text||raw?.fileContent||raw?.textContent||JSON.stringify(raw||'');
+      const v=pj(t);if(!v)continue;
+      S.pend=(S.pend||[]).filter(p=>p.id!==id);changed=true;
+      const ms=(v.materias||[]).filter(m=>m&&m.nome&&Array.isArray(m.topicos)&&m.topicos.length).map((m,i)=>({id:'m'+i,nome:String(m.nome).slice(0,80),q:+m.q||0,peso:+m.peso||1,topicos:m.topicos.map(x=>String(x).slice(0,200)).slice(0,30)}));
+      const dt=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';
+      if(!ms.length||!dt(v.prova)){S.skip=S.skip||{};S.skip[id]=String(v.info||'Edital ainda não publicado.').slice(0,300);continue}
+      const c={id,nome:String(v.nome||id).slice(0,80),cargo:String(v.cargo||'').slice(0,140),banca:String(v.banca||'').slice(0,60),prova:v.prova,inicio:iso(today),datas:[...(dt(v.inscricao_fim)?[[v.inscricao_fim,'fim inscrição']]:[]),[v.prova,'prova']],materias:ms,info:String(v.info||'').slice(0,400)};
+      c.plan=buildPlan(c);if(!c.plan.length)continue;S.custom.push(c);if(v.perfil){S.perfil=S.perfil||{};S.perfil[id]=String(v.perfil).slice(0,3500)}await saveConc(c);savePD(id)}
+    if(changed){saveLocal();if(!C)renderHome()}}catch(e){}}
+async function cc(tool,input){if(!mcp)throw{code:'no_mcp'};const r=await mcp.callTool('Claude Code Remote',tool,input);return r&&'payload' in r?r.payload:r}
+async function envId(){if(S.env)return S.env;try{const v=(JSON.stringify(await cc('list_environments',{}))||'').match(/env_[A-Za-z0-9]+/)?.[0]||'';if(v){S.env=v;saveLocal()}return v}catch(e){if(e&&e.code&&e.code!=='tool_error')throw e;return ''}}
+function mcpMsg(e,acao){const c=e&&e.code,m=e&&e.message?String(e.message).slice(0,160):'';
+  return c==='no_mcp'?'Abra o Meu StudyHub pelo claude.ai (navegador ou app) para eu conseguir agendar buscas.':
+  c==='approval_required'?`O claude.ai precisa da sua autorização para ${acao}, mas o pedido não apareceu. Toque no botão de novo e, quando surgir a janela, escolha permitir sempre.`:
+  c==='not_in_manifest'||c==='blocked_by_policy'?`A página não tem permissão para ${acao} (${c}).`:
+  c==='needs_reauth'?'A conexão com o Claude Code expirou. Reconecte em Configurações, Conectores.':
+  c==='server_not_connected'?'O conector do Claude Code não está ligado nesta conta ou nesta visualização.':
+  c==='held_export'?(m||'Este recurso não funciona nesta visualização.'):
+  `Não consegui ${acao}. Código: ${c||'desconhecido'}${m?' ('+m+')':''}`}
+async function autoPerfil(){const st=t=>{$('pvSt').textContent=t};if(!mcp){st('Abra o StudyHub no claude.ai para eu poder buscar as provas.');return}const b=$('pvAuto');b.disabled=true;st('Agendando a busca…');
+  try{const env=await envId(),c=C,at=new Date(Date.now()+90000).toISOString().replace(/\.\d+Z$/,'Z');
+    const prompt=`Monte o perfil de banca para o Germano estudar para o concurso ${c.nome}, cargo ${c.cargo}, banca ${c.banca||'(descubra no edital do concurso)'}. Responda em português do Brasil, sem travessões.\n1. Procure provas anteriores dessa banca para cargos iguais ou parecidos, começando pelo Gran Questões (https://questoes.grancursosonline.com.br/provas) e pelo blog do Gran Cursos, que são as referências que ele usa, e depois PCI Concursos, QConcursos e o site da banca, de preferência dos últimos 3 anos, e leia pelo menos 2 provas inteiras (use WebFetch nos PDFs). Se a banca tiver poucas provas de TI, complete com provas de cargos de nível parecido dela.\n2. Escreva o perfil com suas próprias palavras, sem copiar questões, em tópicos curtos e até 3000 caracteres: formato (número de alternativas, distribuição por matéria), estilo dos enunciados, assuntos mais cobrados por matéria com frequência aproximada, pegadinhas recorrentes, 2 exemplos inventados de formato de enunciado e, no fim, a lista das provas usadas (órgão, ano, cargo).\n3. Salve no Google Drive dele um arquivo com título exatamente "StudyHub perfil banca - ${c.id}" e o perfil como conteúdo de texto (create_file com textContent). Se já existir um com esse título, crie outro mesmo assim; o mais recente vale.\n4. Mande uma mensagem curta avisando que o perfil está pronto e que basta abrir a aba Matérias do concurso ${c.nome} no Meu StudyHub.`;
+    await cc('create_trigger',{create_new_session_on_fire:true,name:'Perfil da banca: '+c.nome,run_once_at:at,prompt,initiation:'human_request',notifications:{push:true},...(env?{environment_id:env}:{})});
+    st('Combinado. Em uns 10 minutos o perfil fica pronto e você recebe uma notificação. Depois é só abrir esta aba de novo.')}catch(e){st(mcpMsg(e,'agendar a busca das provas'))}b.disabled=false}
+const checked={};
+async function checkDrivePerfil(){if(!mcp||!C||checked[C.id])return;checked[C.id]=1;const cid=C.id;
+  try{const d=await srv('Google Drive');if(!d)return;const r=await d.search_files({query:`title contains 'StudyHub perfil banca - ${cid}' and trashed = false`,orderBy:'modifiedTime desc',pageSize:1,excludeContentSnippets:true});
+    const id=r?.files?.[0]?.id||(JSON.stringify(r||{}).match(/"id":"([^"]+)"/)||[])[1];if(!id)return;const f=await d.read_file_content({fileId:id});
+    let t=typeof f==='string'?f:f?.content||f?.text||f?.fileContent||f?.textContent||'';t=unmd(t).replace(/^\s*StudyHub perfil banca[^\n]*\n/i,'').trim().slice(0,3500);
+    if(t&&t!==(S.perfil||{})[cid]){S.perfil=S.perfil||{};S.perfil[cid]=t;savePD(cid);if(C&&C.id===cid){renderC();$('pvSt').textContent='Perfil da banca atualizado com a busca que fiz nas provas anteriores.'}}}catch(e){}}
+async function fire(id,btn){const t=btn.dataset.t||(btn.dataset.t=btn.textContent);btn.disabled=true;btn.textContent='Disparando…';
+  try{await cc('fire_trigger',{trigger_id:id});btn.textContent='Buscando. Em uns 10 minutos chega a notificação e o radar atualiza.';$('monSt').textContent='';setTimeout(()=>{btn.textContent=t;btn.disabled=false},30000)}
+  catch(e){btn.disabled=false;btn.textContent=t;$('monSt').textContent=mcpMsg(e,'disparar a busca')}}
+
+/* rotas e eventos */
+function route(h){if(h!==undefined){location.hash=h?'#'+h:'';if(!h)history.replaceState(null,'',location.pathname+location.search)}const k=location.hash.slice(1);
+  if(k.startsWith('c-')&&all().some(c=>c.id===k.slice(2))){$('home').hidden=true;$('conc').hidden=false;if(!C||C.id!==k.slice(2)){tab='hoje';openC(k.slice(2))}else renderC();window.scrollTo(0,0)}
+  else{C=null;$('conc').hidden=true;$('home').hidden=false;renderHome()}lock(false)}
+addEventListener('hashchange',()=>route());
+$('cards').addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();if(d.dataset.sure){S.custom=S.custom.filter(c=>c.id!==d.dataset.del);saveLocal();if(db&&uid)col('concursos').doc(d.dataset.del).delete().catch(()=>{});renderHome()}else{d.dataset.sure=1;d.textContent='Confirmar remoção'}return}
+  if(e.target.closest('#addB')){$('addM').hidden=false;$('fN').focus();return}const c=e.target.closest('[data-c]');if(c)route('c-'+c.dataset.c)});
+$('cards').addEventListener('keydown',e=>{const c=e.target.closest('[data-c]');if(c&&e.key==='Enter')route('c-'+c.dataset.c)});
+$('addX').onclick=()=>{$('addM').hidden=true};$('addM').addEventListener('click',e=>{if(e.target.id==='addM')$('addM').hidden=true});
+$('addF').addEventListener('submit',e=>{e.preventDefault();parseEdital()});
+$('fFile').addEventListener('change',e=>{if(!sample){fst('O tutor de IA ainda não está disponível nesta visualização.');return}readFiles(e.target.files)});
+['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.add('on')));['dragleave','drop'].forEach(t=>$('drop').addEventListener(t,()=>$('drop').classList.remove('on')));
+$('cargoChips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){$('fC').value=CARGOS[+b.dataset.k].nome;renderChips()}});
+$('fC').addEventListener('input',renderChips);
+$('areaF').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){areaSel=b.dataset.a;renderRadar()}});
+$('radar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){e.stopPropagation();areaSel=b.dataset.a;renderRadar()}});
+document.querySelector('.mon').addEventListener('click',e=>{if(e.target.closest('a,[data-fire]'))return;const r=e.target.closest('[data-info]');if(r)openInfo(r.dataset.info)});
+document.querySelector('.mon').addEventListener('keydown',e=>{const r=e.target.closest('[data-info]');if(r&&e.key==='Enter')openInfo(r.dataset.info)});
+$('infX').onclick=()=>{$('infM').hidden=true};$('infM').addEventListener('click',e=>{if(e.target.id==='infM')$('infM').hidden=true});
+$('infMon').onclick=toggleMon;$('infStudy').onclick=async()=>{if(!INF)return;const b=$('infStudy');b.disabled=true;$('infMs').textContent='Pedindo para eu buscar o edital…';
+  try{const m=await requestEdital(INF);$('infMs').textContent=m||'Combinado. Em uns 10 minutos o concurso aparece pronto na sua lista, com plano, matérias e perfil da banca. Você recebe notificação.'}catch(e){$('infMs').textContent=mcpMsg(e,'pedir a busca do edital')}b.disabled=false};
+$('pvFile').addEventListener('change',e=>{if(e.target.files.length)buildPerfil(e.target.files);e.target.value=''});
+$('pvAuto').onclick=autoPerfil;
+$('cards').addEventListener('click',e=>{const b=e.target.closest('[data-unpend]');if(b){e.stopPropagation();S.pend=(S.pend||[]).filter(p=>p.id!==b.dataset.unpend);saveLocal();renderHome()}},true);
+$('pvDel').onclick=()=>{if(S.perfil)delete S.perfil[C.id];savePD(C.id);renderC();$('pvSt').textContent='Perfil apagado.'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fire]');if(!b)return;if(!mcp){$('monSt').textContent=mcpMsg({code:'no_mcp'});return}fire(b.dataset.fire,b)});
+$('fTGo').onclick=()=>{const t=$('fT').value.trim();if(!t||!sample)return;SRC={text:t,imgs:[]};fst('Lendo os dados do concurso…');readInfo()};
+$('back').onclick=e=>{e.preventDefault();route('')};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;renderC()}});
+$('bExp').onclick=()=>{$('pQuiz').innerHTML='';explain(cur.topic,mName(C,cur.m),$('pOut'))};$('bQuiz').onclick=quiz;$('b5').onclick=five;
+$('bDone').onclick=()=>{const pr=P(C.id),v=!pr.done[cur.id];if(v)pr.done[cur.id]=1;else delete pr.done[cur.id];savePD(C.id);if(v){cur=nextOf(C);$('pOut').textContent='';$('pQuiz').innerHTML=''}renderC()};
+$('bNext').onclick=()=>{const k=C.plan.indexOf(cur);cur=C.plan[(k+1)%C.plan.length];$('pOut').textContent='';$('pQuiz').innerHTML='';renderC()};
+$('plan').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o){cur=C.plan.find(i=>i.id===o.dataset.o);$('pOut').textContent='';$('pQuiz').innerHTML='';tab='hoje';renderC();scrollTo(0,0)}});
+$('plan').addEventListener('change',e=>{const c=e.target.closest('[data-c]');if(c){const pr=P(C.id);if(c.checked)pr.done[c.dataset.c]=1;else delete pr.done[c.dataset.c];savePD(C.id);renderC()}});
+$('mats').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const box=document.createElement('div');box.className='out';const li=b.closest('li');li.querySelector('.out')?.remove();li.append(box);explain(b.dataset.tp,mName(C,b.dataset.x),box)});
+$('simCfg').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)simulado(+b.dataset.n)});
+$('errs').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.errors=S.errors.filter(x=>x.k!==b.dataset.e);saveLocal();if(db&&uid)col('erros').doc(b.dataset.e).delete().catch(()=>{});renderC()});
+$('cf').addEventListener('submit',e=>{e.preventDefault();const q=$('ci').value.trim();if(!q||!sample)return;$('ci').value='';ask(q)});
+$('cClear').onclick=()=>{hist.length=0;$('msgs').innerHTML='<div class="m a">Conversa limpa. Manda a próxima dúvida.</div>'};
+S.custom.forEach(c=>{if(!c.plan)c.plan=buildPlan(c)});
+route();renderRadar();loadMon();
+
+(async()=>{try{sample=await claude.use('sample');if(sample)try{const l=await sample.limits();imgOK=!!(l&&l.images)}catch(e){}}catch(e){}$('aiNote').hidden=!!sample;lock(false)})();
+(async()=>{try{db=await claude.use('db');const user=db&&await claude.use('user');uid=user&&await user.id();if(!db||!uid)return;
+  const[cs,pg,er,old]=await Promise.all([col('concursos').get(),col('prog').get(),col('erros').get(),db.collection('data/users/'+uid).get()]);
+  cs.docs.forEach(d=>{const c=d.data();if(c&&c.materias&&!S.custom.some(x=>x.id===c.id)){const n={...c};n.plan=buildPlan(n);S.custom.push(n)}});
+  pg.docs.forEach(d=>{const v=d.data();if(!v)return;const p=P(d.id);Object.assign(p.done,v.done||{});if(v.perfil&&!PERF(d.id)){S.perfil=S.perfil||{};S.perfil[d.id]=v.perfil}const st=ST(d.id);for(const m in v.stats||{}){const a=st[m]||{ok:0,n:0},b=v.stats[m];st[m]={ok:Math.max(a.ok,b.ok),n:Math.max(a.n,b.n)}}});
+  old.docs.forEach(d=>{if(d.data()?.done)P('ifse').done[d.id]=1});
+  er.docs.forEach(d=>{const e=d.data();if(e&&!S.errors.some(x=>x.k===e.k)){if(!e.cid)e.cid='ifse';S.errors.push(e)}});S.errors.sort((a,b)=>(b.at||0)-(a.at||0));
+  saveLocal();route()}catch(e){}})();
+}
+</script>
+</body>
+</html>
