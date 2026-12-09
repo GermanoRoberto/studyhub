@@ -404,6 +404,24 @@ function parseRadar(evs){const G={};(evs||[]).filter(e=>/^Concurso:/i.test(e?.su
     kind=/prova/i.test(parts[parts.length-1])?'prova':'fim',cargo=parts.length>2?parts.slice(1,-1).join(' - '):'',date=e.start?.date||(e.start?.dateTime||'').slice(0,10),g=G[org]||(G[org]={org,cargo:'',area:areaOf(e),ev:{},desc:'',link:''});
     if(cargo&&!g.cargo)g.cargo=cargo;if(date)g.ev[kind]=date;const d=String(e.description||'');if(d.length>g.desc.length){g.desc=d;const L=d.match(/https:\/\/[^\s)]+/g);g.link=L?L[L.length-1]:''}});
   return Object.values(G).map(g=>({...g,key:pd(g.ev.fim||g.ev.prova||'2099-01-01')})).sort((a,b)=>a.key-b.key)}
+let RADC=[],RADD=[];
+function areaGuess(v){if(v.area&&AREAS.includes(v.area))return v.area;const n=(v.cargos||[]).filter(c=>c&&c.aderente).map(c=>c.nome).join(' ');
+  return /dados|\bBI\b|ci[eê]ncia de dados/i.test(n)?'Dados':/seguran[cç]a da informa|ciber|\bSOC\b/i.test(n)?'Segurança':/\bTI\b|tecnologia|sistemas|inform[aá]tica|redes|computa|suporte|infra/i.test(n)?'TI':'Qualquer graduação'}
+function mergeRad(){const M={};RADC.forEach(g=>{M[slug(g.org)]=g});RADD.forEach(g=>{M[slug(g.org)]=Object.assign({},M[slug(g.org)]||{},g)});
+  RAD=Object.values(M).map(g=>({...g,key:pd(g.ev.fim||g.ev.prova||'2099-01-01')})).sort((a,b)=>a.key-b.key);
+  $('monSt').textContent=RAD.length?`${RAD.length} concurso(s) no radar.`:'';renderRadar()}
+async function loadRadarDrive(){if(!mcp)return;try{const d=await srv('Google Drive');
+    const r=await d.search_files({query:"title contains 'StudyHub info - ' and trashed = false",orderBy:'modifiedTime desc',pageSize:40,excludeContentSnippets:true});
+    S.ic=S.ic||{};const out=[],seen={};
+    for(const f of (r?.files||[])){const sl=((f.title||'').match(/StudyHub info - (.+)$/)||[])[1];if(!sl||seen[sl])continue;seen[sl]=1;
+      let v=S.ic[f.id]&&S.ic[f.id].m===f.modifiedTime?S.ic[f.id].v:null;
+      if(!v){const raw=await d.read_file_content({fileId:f.id});v=pj(typeof raw==='string'?raw:raw?.fileContent||raw?.content||raw?.text||'');if(!v)continue;S.ic[f.id]={m:f.modifiedTime,v}}
+      S.info=S.info||{};S.info[sl]=v;
+      if(/previsto|encerrado/i.test(v.status||''))continue;
+      const ad=(v.cargos||[]).filter(c=>c&&c.aderente),c0=ad[0]||{},dt=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:'';
+      out.push({org:String(v.org||sl),cargo:ad.map(c=>c.nome).join(', ').slice(0,140),area:areaGuess(v),ev:{fim:dt(v.inscricao_fim),prova:dt(v.prova)},
+        desc:[c0.salario,v.regime,v.cidades_prova&&('prova em '+v.cidades_prova)].filter(Boolean).join(' · '),link:/^https:\/\//.test(v.edital_link||'')?v.edital_link:''})}
+    RADD=out;saveLocal();mergeRad()}catch(e){}}
 function renderRadar(){$('areaF').innerHTML=AREAS.map(a=>`<button class="chip${a===areaSel?' on':''}" data-a="${a}">${a}</button>`).join('');
   const ok=x=>areaSel==='Todas'||x.a===areaSel||x.area===areaSel,list=RAD.filter(ok);
   $('radar').innerHTML=list.length?list.map((g,i)=>{const f=g.ev.fim&&pd(g.ev.fim),p=g.ev.prova&&pd(g.ev.prova),ref=f||p,left=ref?diff(ref,today):null,past=left!==null&&left<0,
@@ -418,10 +436,9 @@ function renderRadar(){$('areaF').innerHTML=AREAS.map(a=>`<button class="chip${a
 async function srv(name){return mcp&&typeof mcp.server==='function'?await mcp.server(name):null}
 async function loadMon(){try{mcp=await claude.use('mcp')}catch(e){}
   if(!mcp){$('monSt').textContent='Para ver o radar, abra o StudyHub no claude.ai com o Google Agenda conectado.';$('tasks').innerHTML='<p class="mut">Indisponível nesta visualização.</p>';renderRadar();return}
-  try{mcp.watchTool('Google Calendar','search_events',{query:'Concurso',pageSize:50},ev=>{if(ev?.type==='data'){const pl=ev.result?.payload;RAD=parseRadar(pl?.events||[]);
-      $('monSt').textContent=RAD.length?`${RAD.length} concurso(s) no radar, lidos da sua agenda.`:'';renderRadar()}
+  try{mcp.watchTool('Google Calendar','search_events',{query:'Concurso',pageSize:50},ev=>{if(ev?.type==='data'){const pl=ev.result?.payload;RADC=parseRadar(pl?.events||[]);mergeRad()}
     else if(ev?.type==='error'){$('monSt').textContent='Não consegui ler sua agenda agora. Confira se o Google Agenda está conectado no claude.ai.'}},{refetchInterval:300000})}catch(e){$('monSt').textContent='Não consegui ler sua agenda agora.'}
-  checkDriveConcursos();setInterval(checkDriveConcursos,120000);
+  checkDriveConcursos();setInterval(checkDriveConcursos,120000);loadRadarDrive();setInterval(loadRadarDrive,300000);
   try{mcp.watchTool('Claude Code Remote','list_triggers',{enabled:true,limit:50},ev=>{if(ev?.type==='error'){const p=document.createElement('p');p.className='mut';p.textContent=ev.error?.code==='approval_required'?'As buscas automáticas aparecem aqui depois que você autorizar uma vez (toque em Buscar agora).':mcpMsg(ev.error||{},'listar as buscas automáticas');$('tasks').replaceChildren(p);return}if(ev?.type!=='data')return;TASKS=(ev.result?.payload?.triggers||ev.result?.payload?.data||[]).filter(t=>/concurso|radar|monitorar/i.test(t.name||''));renderTasks();renderRadar()})}catch(e){$('tasks').innerHTML='<p class="mut">Não consegui listar as buscas automáticas.</p>'}
   renderRadar()}
 function lastRun(t){const r=t.last_run;if(!r)return 'ainda não rodou';const s=String(r.status||'').replace('ROUTINE_RUN_STATUS_','');
