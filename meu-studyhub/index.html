@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-
 h1,h2,h3{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}h3{font-size:19px}
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button.hot{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button.hot{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);width:min(92vw,520px);box-sizing:border-box;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:14px;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:99;transition:transform .25s ease;pointer-events:none}#toast.on{transform:translate(-50%,0)}
 input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
 .mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .card{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,2.6vw,28px)}
@@ -227,6 +227,7 @@ function buildPlan(c){const start=c.inicio?pd(c.inicio):today,end=add(pd(c.prova
 let S={custom:[],prog:{},errors:[],stats:{}};
 try{const x=JSON.parse(localStorage.getItem('shub-v1')||'null');if(x)S=Object.assign(S,x)}catch(e){}
 try{const old=JSON.parse(localStorage.getItem('ifse-st')||'null');if(old&&!S.prog.ifse){S.prog.ifse={done:old.done||{}};(old.errors||[]).forEach(e=>{e.cid='ifse';if(!S.errors.some(x=>x.k===e.k))S.errors.push(e)})}}catch(e){}
+{const seen={};S.pend=(S.pend||[]).filter(p=>{const k=String(p.nome||'').toLowerCase();if(seen[k])return false;seen[k]=1;return true})}
 const saveLocal=()=>{try{localStorage.setItem('shub-v1',JSON.stringify(S))}catch(e){}};
 let db=null,uid=null,sample=null,imgOK=false,C=null,cur=null,tab='hoje';
 const all=()=>[IF,...S.custom];
@@ -451,9 +452,10 @@ function itemOf(key){const[k,i]=key.split(':'),ok=x=>areaSel==='Todas'||x.a===ar
   if(k==='r'){const g=RAD.filter(ok)[+i];return g&&{org:g.org,cargo:g.cargo,area:g.area,fim:g.ev.fim,prova:g.ev.prova,desc:g.desc.replace(/^\s*[ÁA]rea:[^\n]*\n?/i,''),link:g.link,kind:'Inscrições no radar'}}
   const x=(k==='p'?PREV:FORA).filter(ok)[+i];return x&&{org:x.n,cargo:x.c,area:x.a,desc:x.s,link:'',kind:k==='p'?'Previsto, ainda sem edital':'Aberto, fora da região'}}
 const slug=s=>norm(s).replace(/ /g,'-').slice(0,60);
+function toast(t,ms=4500){let d=$('toast');if(!d){d=document.createElement('div');d.id='toast';d.setAttribute('role','status');document.body.append(d)}d.textContent=t;d.className='on';clearTimeout(d._t);d._t=setTimeout(()=>{d.className=''},ms)}
 function monBtn(){const t=INF&&taskOf(INF.org);$('infMon').textContent=t?'Parar de monitorar':'Monitorar';$('infMon').disabled=!mcp}
 let infTimer=null;
-function openInfo(key){const x=itemOf(key);if(!x)return;INF=x;INF.slug=slug(x.org);$('infA').className='tag '+(x.area==='TI'?'t0':x.area==='Segurança'?'t1':x.area==='Dados'?'t3':'t4');$('infA').textContent=x.area;$('infK').textContent=x.kind;
+function openInfo(key){const x=itemOf(key);if(!x)return;INF=x;$('infStudy').textContent='Estudar';$('infStudy').disabled=false;INF.slug=slug(x.org);$('infA').className='tag '+(x.area==='TI'?'t0':x.area==='Segurança'?'t1':x.area==='Dados'?'t3':'t4');$('infA').textContent=x.area;$('infK').textContent=x.kind;
   $('infT').textContent=x.org;$('infC').textContent=x.cargo||'';$('infMs').textContent='';monBtn();$('infM').hidden=false;
   const cached=(S.info||{})[INF.slug];if(cached)renderInfo(cached);else renderBasic();loadInfo(INF.slug,!cached)}
 function renderBasic(){const x=INF,d=x.desc||'';$('infF').innerHTML=[['Inscrições até',x.fim&&fmt(pd(x.fim))],['Prova',x.prova&&fmt(pd(x.prova))]].filter(f=>f[1]).map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
@@ -562,8 +564,15 @@ $('radar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
 document.querySelector('.mon').addEventListener('click',e=>{if(e.target.closest('a,[data-fire]'))return;const r=e.target.closest('[data-info]');if(r)openInfo(r.dataset.info)});
 document.querySelector('.mon').addEventListener('keydown',e=>{const r=e.target.closest('[data-info]');if(r&&e.key==='Enter')openInfo(r.dataset.info)});
 $('infX').onclick=()=>{$('infM').hidden=true};$('infM').addEventListener('click',e=>{if(e.target.id==='infM')$('infM').hidden=true});
-$('infMon').onclick=toggleMon;$('infStudy').onclick=async()=>{if(!INF)return;const b=$('infStudy');b.disabled=true;$('infMs').textContent='Pedindo para eu buscar o edital…';
-  try{const m=await requestEdital(INF);$('infMs').textContent=m||'Combinado. Em uns 10 minutos o concurso aparece pronto na sua lista, com plano, matérias e perfil da banca, e as datas de inscrição e prova entram na sua agenda. Você recebe notificação.'}catch(e){$('infMs').textContent=mcpMsg(e,'pedir a busca do edital')}b.disabled=false};
+$('infMon').onclick=toggleMon;$('infStudy').onclick=async()=>{if(!INF)return;const b=$('infStudy'),k=slug(INF.org);
+  const p=(S.pend||[]).find(x=>slug(x.nome)===k),c=S.custom.find(x=>slug(x.nome)===k);
+  if(c){$('infMs').textContent=`${INF.org} já está na sua lista de estudos.`;toast(`${INF.org} já está na sua lista. Abrindo…`);$('infM').hidden=true;route('c-'+c.id);return}
+  if(p){const t=new Date(p.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});$('infMs').textContent=`Já pedi às ${t}. O plano aparece na sua lista assim que ficar pronto; não precisa tocar de novo.`;toast(`${INF.org} já está sendo montado (pedido às ${t}).`);return}
+  b.disabled=true;b.textContent='Pedindo…';$('infMs').textContent='Pedindo para eu buscar o edital…';
+  try{const m=await requestEdital(INF);if(m){$('infMs').textContent=m;b.textContent='Estudar';b.disabled=false;return}
+    b.textContent='Pedido feito ✓';$('infMs').textContent='Pedido recebido. Em uns 10 minutos o concurso aparece pronto na sua lista, com plano, matérias e perfil da banca, e as datas de inscrição e prova entram na sua agenda.';
+    toast(`✓ ${INF.org} foi para a fila de estudo. O card dele já aparece na sua lista como "Buscando o edital…" e fica pronto em uns 10 minutos.`,7000);setTimeout(()=>{$('infM').hidden=true;window.scrollTo({top:0,behavior:'smooth'})},2200)}
+  catch(e){b.textContent='Estudar';b.disabled=false;$('infMs').textContent=mcpMsg(e,'pedir a busca do edital')}};
 $('pvFile').addEventListener('change',e=>{if(e.target.files.length)buildPerfil(e.target.files);e.target.value=''});
 $('pvAuto').onclick=autoPerfil;
 $('cards').addEventListener('click',e=>{const b=e.target.closest('[data-unpend]');if(b){e.stopPropagation();S.pend=(S.pend||[]).filter(p=>p.id!==b.dataset.unpend);saveLocal();renderHome()}},true);
