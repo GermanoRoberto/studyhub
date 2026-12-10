@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-
 h1,h2,h3{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}h3{font-size:19px}
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button.hot{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);width:min(92vw,520px);box-sizing:border-box;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:14px;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:99;transition:transform .25s ease;pointer-events:none}#toast.on{transform:translate(-50%,0)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button.hot{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.5;cursor:wait}#tioB[hidden],#tioP[hidden]{display:none!important}#conc{padding-bottom:90px}#tioB{position:fixed;right:16px;bottom:18px;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;background:var(--acc);color:#fff;border:0;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.3)}#tioB.pop{animation:tp .9s ease}@keyframes tp{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:scale(1)}}.tav{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:var(--acc);font-weight:700;font-size:13px;flex:none}#tioP{position:fixed;right:16px;bottom:16px;z-index:95;width:min(420px,calc(100vw - 32px));max-height:min(72vh,640px);display:flex;flex-direction:column;background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.4);overflow:hidden}#tioP header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--ln)}#tioP header .tav{background:var(--acc);color:#fff}#tioP header div{flex:1;min-width:0}#tioP header small{display:block;opacity:.7;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tioX{min-height:36px;padding:0 12px}#tioM{flex:1;max-height:none;padding:12px;margin:0}#tioM .m.a{background:var(--bg)}#tioF{display:flex;gap:8px;padding:10px;border-top:1px solid var(--ln)}#tioQ{flex:1;min-width:0}@media(max-width:600px){#tioP{right:8px;left:8px;bottom:8px;width:auto;max-height:78vh}}#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);width:min(92vw,520px);box-sizing:border-box;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:14px;font-size:15px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:99;transition:transform .25s ease;pointer-events:none}#toast.on{transform:translate(-50%,0)}
 input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink)}
 .mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .card{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:clamp(16px,2.6vw,28px)}
@@ -174,6 +174,9 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-r
 </div></div>
 </section>
 
+<button id="tioB" hidden aria-label="Abrir conversa com o Tio Claudio"><span class="tav">TC</span><span>Tio Claudio</span></button>
+<section id="tioP" hidden aria-label="Conversa com o Tio Claudio"><header><span class="tav">TC</span><div><b>Tio Claudio</b><small id="tioS"></small></div><button id="tioX" aria-label="Fechar">✕</button></header>
+<div id="tioM" class="msgs"></div><form id="tioF"><input id="tioQ" placeholder="Pergunta do seu jeito…" autocomplete="off"><button id="tioGo" class="hot">Enviar</button></form></section>
 <script>
 {
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -292,7 +295,7 @@ function lock(v){document.querySelectorAll('.ai').forEach(b=>b.disabled=v||!samp
 let ctl=null;
 async function explain(topic,disc,box){if(!sample)return;ctl?.abort();ctl=new AbortController();box.textContent='Pensando…';lock(true);
   const p=`${CTX()}\nAssunto: ${topic}. Disciplina: ${disc}.\nEstruture assim, com estes títulos em negrito:\n**Imagina assim:** uma analogia do dia a dia, simples de verdade, que dê para visualizar ou montar com as mãos (5 a 8 linhas).\n**Agora do jeito da prova:** a explicação correta, com os termos técnicos que a banca usa, cada um explicado na primeira vez que aparece (até 14 linhas). Só traga termos que caem em prova.\n**Faz na cabeça:** um mini exercício prático de 2 a 4 linhas para ele fazer agora (desenhar, contar, imaginar a rede do trabalho), com a resposta logo abaixo.\n**Grave isso:** 3 a 5 itens curtos começando com "- ". Cada item tem o fato e, entre parênteses, o gancho de memória (ex.: 802.11 é Wi-Fi: "o 11 parece duas antenas"). No máximo 2 itens com número.\n**Pegadinha:** 1 ou 2 armadilhas, cada uma em três linhas: "A banca diz:" (a frase errada como apareceria na questão), "Errado porque:" (o motivo em uma frase), "O certo é:" (a frase correta).\nUse **negrito** só em termos-chave. Nada antes nem depois.`;
-  try{const r=await sample(p,{signal:ctl.signal,modelTier:'default',onText:({text})=>{box.innerHTML=md(text)}});box.innerHTML=md(r.text)}catch(e){if(e?.name!=='AbortError')box.textContent=errMsg(e)}lock(false)}
+  try{const r=await sample(p,{signal:ctl.signal,modelTier:'default',onText:({text})=>{box.innerHTML=md(text)}});box.innerHTML=md(r.text);tioOn(topic,disc,r.text)}catch(e){if(e?.name!=='AbortError')box.textContent=errMsg(e)}lock(false)}
 async function genQs(topic,disc,n,mid){const p=`${CTX()}\nCrie ${n} questões inéditas de múltipla escolha no estilo ${C.banca?'da banca '+C.banca:'de banca de concurso'}, nível de concurso para o cargo, sobre: ${topic}. Disciplina: ${disc}. Cada uma com 5 alternativas e só uma correta. Misture conceito, cenário prático e literalidade de norma ou lei. Não coloque a letra nas alternativas. Varie a posição da correta.${PERF(C.id)?'\nSiga este perfil das provas anteriores da banca (estilo, assuntos mais cobrados e pegadinhas):\n'+PERF(C.id):'\nBaseie o estilo no que você sabe das provas anteriores dessa banca para cargos parecidos.'}\nResponda só com JSON, um array de objetos: {"enunciado":"...","alternativas":["...","...","...","...","..."],"correta":0,"explicacao":"primeiro uma frase como para uma criança de 5 anos, depois o porquê técnico, até 4 frases"}.`;
   const v=await sample.json(p,{modelTier:'default'}),a=Array.isArray(v)?v:v?.questoes||v?.questions||[];
   return a.filter(q=>q&&typeof q.enunciado==='string'&&Array.isArray(q.alternativas)&&q.alternativas.length>=4&&Number.isInteger(q.correta)&&q.correta>=0&&q.correta<q.alternativas.length).map(q=>({...q,topic,mid}))}
@@ -330,6 +333,26 @@ async function simulado(n){const box=$('simBox');clearInterval(simT);box.innerHT
 function renderPerfOnly(){const t=tab;renderC();tab=t}
 
 /* tutor */
+const TIO={topic:'',disc:'',exp:'',h:[]};
+function tioOn(topic,disc,exp){const novo=TIO.topic!==topic;Object.assign(TIO,{topic,disc,exp});if(novo){TIO.h=[];$('tioM').innerHTML='';const a=document.createElement('div');a.className='m a';a.textContent='E aí! Ficou alguma dúvida sobre esse assunto? Pode perguntar do seu jeito, sem vergonha. Se for coisa de um assunto que ainda vem pela frente, eu explico o básico e te falo quando a gente aprofunda.';$('tioM').append(a)}
+  $('tioS').textContent=topic;$('tioB').hidden=false;$('tioB').classList.add('pop');setTimeout(()=>$('tioB').classList.remove('pop'),900)}
+function tioPlan(){const t=iso(today);return (C&&C.plan||[]).filter(x=>x.date>t&&x.m!=='rev').slice(0,80).map(x=>`${fmt(pd(x.date))}: ${x.title||x.topic}`).join('\n')}
+async function tioAsk(q){const m=$('tioM'),u=document.createElement('div');u.className='m u';u.textContent=q;m.append(u);const a=document.createElement('div');a.className='m a';a.textContent='Deixa eu pensar…';m.append(a);m.scrollTop=m.scrollHeight;
+  if(!TIO.h.length)TIO.h.push({role:'user',content:`${CTX()}
+Você é o Tio Claudio, o professor particular dele dentro do app: paciente, bem-humorado, fala como gente (pode soltar um "uai" de vez em quando, ele é de Juiz de Fora), nunca faz ele se sentir burro.
+Assunto da pílula de hoje: ${TIO.topic} (${TIO.disc}).
+Explicação que ele acabou de ler:
+${TIO.exp.slice(0,6000)}
+
+Próximos assuntos do plano dele, com a data:
+${tioPlan()||'(sem próximos assuntos)'}
+
+Como responder: tire a dúvida em até 10 linhas, começando por uma imagem concreta ou exemplo do trabalho dele, depois o termo técnico certo. Siga as regras de termos e números do aluno. Se a dúvida for de um assunto que está na lista de próximos assuntos, explique só o essencial em 2 a 4 frases e diga em qual assunto e em que data vocês aprofundam (ex.: "isso a gente aprofunda em Roteamento, dia 14/01"). Se for de algo que não cai nessa prova, diga isso com sinceridade em uma frase. Se ele errar um conceito, corrija com carinho e mostre o certo.
+Primeira pergunta dele: ${q}`});
+  else TIO.h.push({role:'user',content:q});
+  $('tioGo').disabled=true;
+  try{const r=await sample(TIO.h,{cache:false,modelTier:'default',onText:({text})=>{a.innerHTML=md(text);m.scrollTop=m.scrollHeight}});a.innerHTML=md(r.text);TIO.h.push({role:'assistant',content:r.text})}catch(e){a.textContent=errMsg(e);TIO.h.pop()}
+  $('tioGo').disabled=false;$('tioQ').focus()}
 const hist=[];
 async function ask(q){const m=$('msgs'),u=document.createElement('div');u.className='m u';u.textContent=q;m.append(u);const a=document.createElement('div');a.className='m a';a.textContent='Pensando…';m.append(a);m.scrollTop=m.scrollHeight;
   hist.push({role:'user',content:hist.length?q:CTX()+'\nResponda dúvidas de estudo de forma simples, com uma analogia quando ajudar, depois o termo técnico certo. Respostas curtas. Pergunta: '+q});lock(true);
@@ -602,7 +625,13 @@ route();renderRadar();loadMon();
   old.docs.forEach(d=>{if(d.data()?.done)P('ifse').done[d.id]=1});
   er.docs.forEach(d=>{const e=d.data();if(e&&!S.errors.some(x=>x.k===e.k)){if(!e.cid)e.cid='ifse';S.errors.push(e)}});S.errors.sort((a,b)=>(b.at||0)-(a.at||0));
   saveLocal();route()}catch(e){}})();
+$('tioB').onclick=()=>{$('tioP').hidden=false;$('tioB').hidden=true;setTimeout(()=>$('tioQ').focus(),50)};
+$('tioX').onclick=()=>{$('tioP').hidden=true;$('tioB').hidden=!TIO.topic};
+$('tioF').onsubmit=e=>{e.preventDefault();const q=$('tioQ').value.trim();if(!q||!sample)return;$('tioQ').value='';tioAsk(q)};
+addEventListener('hashchange',()=>{if(!location.hash.startsWith('#c-')){$('tioB').hidden=true;$('tioP').hidden=true}});
+
 }
 </script>
+
 </body>
 </html>
